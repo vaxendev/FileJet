@@ -8,10 +8,35 @@ export const adminActionLabels = {
 export type AdminAction = keyof typeof adminActionLabels
 export type AdminAccountAction = Exclude<AdminAction, 'team_message_deleted'>
 export interface AdminEvent {
-    id: string; actorId: string | null; actorName: string; userId: string | null; username: string | null; action: AdminAction
-    team?: { id: string; name: string; messageId: string }
-    roleBefore: 'USER' | 'ADMIN' | null; roleAfter: 'USER' | 'ADMIN' | null
-    quotaBefore: string | null; quotaAfter: string | null; createdAt: string
+    id: string
+    actorId: string | null
+    actorName: string
+    userId: string | null
+    username: string | null
+    action: AdminAction
+    team?: {
+        id: string
+        name: string
+        messageId: string
+    }
+    roleBefore: 'USER' | 'ADMIN' | null
+    roleAfter: 'USER' | 'ADMIN' | null
+    quotaBefore: string | null
+    quotaAfter: string | null
+    createdAt: string
 }
-export interface AdminUserActivity extends ActivityEntry { userId: string; username: string }
-export type AdminHistoryPage = { source: 'user'; items: AdminUserActivity[]; nextCursor: string | null } | { source: 'admin'; items: AdminEvent[]; nextCursor: string | null }
+export interface AdminUserActivity extends ActivityEntry {
+    userId: string
+    username: string
+}
+export type AdminHistoryPage =
+    | {
+          source: 'user'
+          items: AdminUserActivity[]
+          nextCursor: string | null
+      }
+    | {
+          source: 'admin'
+          items: AdminEvent[]
+          nextCursor: string | null
+      }

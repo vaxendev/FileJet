@@ -2,18 +2,37 @@ import { isThemeMode, type ThemeMode, type ResolvedTheme } from '~/utils/themes'
 
 export const useTheme = () => {
     const { preferences, preferencesLoaded, savePreferences } = usePreferences()
-    const resolvedTheme = useState<ResolvedTheme>('resolved-theme', () => 'dark')
-    const systemTheme = useState<ResolvedTheme>('system-theme', () => 'dark')
+    const resolvedTheme = useState<ResolvedTheme>('resolved-theme', () => {
+        return 'dark'
+    })
+    const systemTheme = useState<ResolvedTheme>('system-theme', () => {
+        return 'dark'
+    })
     const { openToast } = useToast()
 
     const setTheme = (theme: ThemeMode) => {
-        if (!preferencesLoaded.value || !isThemeMode(theme)) return
+        if (!preferencesLoaded.value || !isThemeMode(theme)) {
+            return
+        }
         try {
-            savePreferences({ ...preferences.value, theme })
+            savePreferences({
+                ...preferences.value,
+                theme
+            })
         } catch {
-            openToast(localize("Could not save the theme. Check your browser storage settings."), 'error')
+            openToast(
+                localize('Could not save the theme. Check your browser storage settings.'),
+                'error'
+            )
         }
     }
 
-    return { theme: computed(() => preferences.value.theme), resolvedTheme, systemTheme, setTheme }
+    return {
+        theme: computed(() => {
+            return preferences.value.theme
+        }),
+        resolvedTheme,
+        systemTheme,
+        setTheme
+    }
 }

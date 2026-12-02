@@ -1,9 +1,9 @@
 import { throwError } from '~~/server/utils/error'
-import { readShareBody } from '../../../utils/shareBody'
+import { readShareBody } from '~~/server/utils/shareBody'
 import argon2 from 'argon2'
-import { getPublicShare, assertShareOrigin } from '../../../utils/shares'
-import { enforceRateLimit } from '../../../utils/rateLimit'
-import { setShareGrant } from '../../../utils/shareSecurity'
+import { getPublicShare, assertShareOrigin } from '~~/server/utils/shares'
+import { enforceRateLimit } from '~~/server/utils/rateLimit'
+import { setShareGrant } from '~~/server/utils/shareSecurity'
 
 export default defineEventHandler(async event => {
     assertShareOrigin(event)
@@ -33,7 +33,11 @@ export default defineEventHandler(async event => {
         throwError(409, 'Share settings changed. Please try again.')
     }
 
-    if (current.password_hash) setShareGrant(event, current)
+    if (current.password_hash) {
+        setShareGrant(event, current)
+    }
 
-    return { success: true }
+    return {
+        success: true
+    }
 })

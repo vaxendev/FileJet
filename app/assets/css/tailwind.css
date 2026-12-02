@@ -1,14 +1,14 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-@import "tailwindcss";
-@import "@nuxt/ui";
+@import 'tailwindcss';
+@import '@nuxt/ui';
 
-@import "./motion.css";
-@import "./responsive.css";
-@import "./account-menu.css";
-@import "./themes.css";
-@import "./notifications.css";
-@import "./details-mobile.css";
+@import './motion.css';
+@import './responsive.css';
+@import './account-menu.css';
+@import './themes.css';
+@import './notifications.css';
+@import './details-mobile.css';
 
 :root {
     --ui-radius: 0.5rem;
@@ -35,6 +35,7 @@
 @theme {
     --font-sans: Inter, sans-serif;
     --font-mono: monospace;
+    --font-login: Arial, Helvetica, sans-serif;
     --radius-panel: 1.5rem;
     --color-surface: #1a1a1d;
     --color-canvas: #121214;
@@ -142,7 +143,9 @@
 @custom-variant fullscreen (&:fullscreen);
 
 @layer base {
-    html:has(.user-layout), body:has(.user-layout), #__nuxt:has(.user-layout) {
+    html:has(.user-layout),
+    body:has(.user-layout),
+    #__nuxt:has(.user-layout) {
         @apply m-0 h-full w-full;
     }
 
@@ -161,11 +164,17 @@
         color-scheme: inherit;
     }
 
-    button, input[type="button"], input[type="submit"], input[type="reset"], input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), textarea, select {
+    button,
+    input[type='button'],
+    input[type='submit'],
+    input[type='reset'],
+    input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+    textarea,
+    select {
         @apply rounded-lg;
     }
 
-    :where(input[type="checkbox"]) {
+    :where(input[type='checkbox']) {
         @apply rounded-sm;
     }
 
@@ -212,22 +221,6 @@
     @apply is-active:border-accent is-active:px-1 is-active:py-0;
 }
 
-/* Preserve DetailsPanel's public slot classes and optional SVG icon mode. */
-
 @utility details-action-icons {
     @apply [&_svg]:size-[0.95rem] [&_svg]:shrink-0 [&_.icon]:size-[0.95rem] [&_.icon]:shrink-0;
-}
-
-@utility info-row {
-    @apply flex h-11 w-full items-center justify-between gap-4 border-b border-b-divider px-[0.9rem] py-0;
-    @apply last:border-b-0;
-}
-
-@utility info-label {
-    @apply shrink-0 text-xs leading-normal text-muted;
-}
-
-@utility info-value {
-    @apply min-w-0 max-w-[68%] overflow-hidden text-ellipsis whitespace-nowrap text-right text-xs;
-    @apply leading-normal font-medium text-content;
 }

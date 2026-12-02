@@ -23,12 +23,14 @@ export interface SharedListItem extends ShareState {
     isAvailable: boolean
 }
 
-export const emptyShareState = (): ShareState => ({
-    url: null,
-    hasPassword: false,
-    expiresAt: null,
-    isExpired: false,
-    maxDownloads: null,
-    downloadCount: 0,
-    isLimitReached: false
-})
+export const emptyShareState = (): ShareState => {
+    return {
+        url: null,
+        hasPassword: false,
+        expiresAt: null,
+        isExpired: false,
+        maxDownloads: null,
+        downloadCount: 0,
+        isLimitReached: false
+    }
+}

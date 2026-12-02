@@ -3,6 +3,14 @@ export default defineNuxtPlugin(() => {
     const { loadPreferences } = usePreferences()
 
     onNuxtReady(() => {
-        watch(() => currentUser.value?.id, loadPreferences, { immediate: true })
+        watch(
+            () => {
+                return currentUser.value?.id
+            },
+            loadPreferences,
+            {
+                immediate: true
+            }
+        )
     })
 })

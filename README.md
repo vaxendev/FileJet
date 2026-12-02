@@ -389,11 +389,13 @@ Complete the environment and Prisma client generation steps above before running
 
 ```bash
 npm run typecheck
+npm test
+npm run check:style
 npm run build
 npm run preview
 ```
 
-Use type checking and a production build to validate changes. Automated test suites and their npm commands are not included in this repository.
+Use the focused Node test suites, source-style checks, type checking and a production build to validate changes. Tests use isolated dependencies and do not access the real database. Browser and service integration checks still require a development instance.
 
 To recover journaled files left by interrupted uploads, first stop **all** FileJet instances and workers, then run from the project root:
 

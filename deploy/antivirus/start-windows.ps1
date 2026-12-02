@@ -56,15 +56,29 @@ LogTime yes
 "@
 [System.IO.File]::WriteAllText($clamConfigPath, $clamConfig + "`n", $utf8)
 & $freshExecutable "--config-file=$freshConfigPath" --quiet
-if ($LASTEXITCODE -ne 0) { throw 'ClamAV signature update failed. The antivirus service was not started.' }
+if ($LASTEXITCODE -ne 0) {
+    throw 'ClamAV signature update failed. The antivirus service was not started.'
+}
 
 $clamErrorLog = Join-Path $RuntimeDirectory 'clamd-error.log'
-$clamProcess = Start-Process -FilePath $clamExecutable -ArgumentList "--config-file=`"$clamConfigPath`"" -WindowStyle Hidden -RedirectStandardOutput (Join-Path $RuntimeDirectory 'clamd-output.log') -RedirectStandardError $clamErrorLog -PassThru
+$clamStartOptions = @{
+    FilePath = $clamExecutable
+    ArgumentList = "--config-file=`"$clamConfigPath`""
+    WindowStyle = 'Hidden'
+    RedirectStandardOutput = Join-Path $RuntimeDirectory 'clamd-output.log'
+    RedirectStandardError = $clamErrorLog
+    PassThru = $true
+}
+$clamProcess = Start-Process @clamStartOptions
 $deadline = [DateTime]::UtcNow.AddSeconds(120)
 try {
     while (-not (Get-NetTCPConnection -State Listen -LocalAddress 127.0.0.1 -LocalPort $Port -OwningProcess $clamProcess.Id -ErrorAction SilentlyContinue)) {
-        if ($clamProcess.HasExited) { throw "Clamd exited with code $($clamProcess.ExitCode). See $clamErrorLog" }
-        if ([DateTime]::UtcNow -ge $deadline) { throw "Clamd did not listen on 127.0.0.1:${Port} within 120 seconds. See $clamErrorLog" }
+        if ($clamProcess.HasExited) {
+            throw "Clamd exited with code $($clamProcess.ExitCode). See $clamErrorLog"
+        }
+        if ([DateTime]::UtcNow -ge $deadline) {
+            throw "Clamd did not listen on 127.0.0.1:${Port} within 120 seconds. See $clamErrorLog"
+        }
         Start-Sleep -Seconds 1
     }
     $reply = & $scanExecutable "--config-file=$clamConfigPath" --ping=1
@@ -76,5 +90,12 @@ try {
     throw
 }
 
-Start-Process -FilePath $freshExecutable -ArgumentList "--config-file=`"$freshConfigPath`" --daemon --quiet" -WindowStyle Hidden -RedirectStandardOutput (Join-Path $RuntimeDirectory 'freshclam-output.log') -RedirectStandardError (Join-Path $RuntimeDirectory 'freshclam-error.log')
+$freshStartOptions = @{
+    FilePath = $freshExecutable
+    ArgumentList = "--config-file=`"$freshConfigPath`" --daemon --quiet"
+    WindowStyle = 'Hidden'
+    RedirectStandardOutput = Join-Path $RuntimeDirectory 'freshclam-output.log'
+    RedirectStandardError = Join-Path $RuntimeDirectory 'freshclam-error.log'
+}
+Start-Process @freshStartOptions
 Write-Output "ClamAV is ready on 127.0.0.1:$Port. Runtime and logs: $RuntimeDirectory"

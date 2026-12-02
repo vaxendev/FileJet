@@ -106,7 +106,9 @@ export default defineEventHandler(async event => {
     } catch (err: any) {
         console.log(err.message)
 
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'An error occurred while renaming the file.')
     }

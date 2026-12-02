@@ -20,12 +20,17 @@ export default defineEventHandler(async event => {
         })
 
         return {
-            items: items.map(({ content, storage_key, ...item }) => ({
-                ...item, size: item.size?.toString() ?? null
-            }))
+            items: items.map(({ content, storage_key, ...item }) => {
+                return {
+                    ...item,
+                    size: item.size?.toString() ?? null
+                }
+            })
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'Failed to fetch trash items.')
     }

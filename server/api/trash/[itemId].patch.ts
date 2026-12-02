@@ -157,13 +157,23 @@ export default defineEventHandler(async event => {
                         }
                     })
 
-                    const folders = trashItems.filter(item => item.item_type === 'folder')
+                    const folders = trashItems.filter(item => {
+                        return item.item_type === 'folder'
+                    })
 
-                    if (!folders.some(folder => folder.item_id === item.item_id)) {
+                    if (
+                        !folders.some(folder => {
+                            return folder.item_id === item.item_id
+                        })
+                    ) {
                         throwError(409, 'Root folder is missing from trash.')
                     }
 
-                    const folderIds = new Set(folders.map(folder => folder.item_id))
+                    const folderIds = new Set(
+                        folders.map(folder => {
+                            return folder.item_id
+                        })
+                    )
 
                     for (const folder of folders) {
                         if (
@@ -180,7 +190,9 @@ export default defineEventHandler(async event => {
                         let restored = 0
 
                         for (const folder of folders) {
-                            if (restoredIds.has(folder.item_id)) continue
+                            if (restoredIds.has(folder.item_id)) {
+                                continue
+                            }
 
                             if (!folder.name) {
                                 throwError(409, 'Folder data is incomplete.')
@@ -221,7 +233,9 @@ export default defineEventHandler(async event => {
                         }
                     }
 
-                    const files = trashItems.filter(item => item.item_type === 'file')
+                    const files = trashItems.filter(item => {
+                        return item.item_type === 'file'
+                    })
 
                     for (const file of files) {
                         if (
@@ -250,7 +264,9 @@ export default defineEventHandler(async event => {
                         })
                     }
 
-                    const notes = trashItems.filter(item => item.item_type === 'note')
+                    const notes = trashItems.filter(item => {
+                        return item.item_type === 'note'
+                    })
 
                     for (const note of notes) {
                         if (!note.name || note.content === null || note.size === null) {
@@ -289,7 +305,10 @@ export default defineEventHandler(async event => {
                     })
                 }
             },
-            { maxWait: 5000, timeout: 50000 }
+            {
+                maxWait: 5000,
+                timeout: 50000
+            }
         )
 
         return {
@@ -300,7 +319,9 @@ export default defineEventHandler(async event => {
             throwError(409, 'Item already exists.')
         }
 
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'An unexpected error occurred while restoring the item.')
     }

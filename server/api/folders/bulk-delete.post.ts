@@ -22,7 +22,9 @@ export default defineEventHandler(async event => {
             !Array.isArray(ids) ||
             ids.length < 1 ||
             ids.length > 200 ||
-            ids.some(id => typeof id !== 'string' || !isUuid(id))
+            ids.some(id => {
+                return typeof id !== 'string' || !isUuid(id)
+            })
         ) {
             throwError(400, 'Invalid folder IDs.')
         }
@@ -43,7 +45,17 @@ export default defineEventHandler(async event => {
             if (folders.length !== folderIds.length) {
                 throwError(404, 'One or more folders not found.')
             }
-            await protectHiddenRows(event, session.userId, folders.map(folder => ({ hidden: folder.hidden, folderId: folder.id })), tx)
+            await protectHiddenRows(
+                event,
+                session.userId,
+                folders.map(folder => {
+                    return {
+                        hidden: folder.hidden,
+                        folderId: folder.id
+                    }
+                }),
+                tx
+            )
 
             const allFolderIds = new Set<string>(folderIds)
             let pendingIds = [...folderIds]
@@ -78,29 +90,43 @@ export default defineEventHandler(async event => {
             const allFolders = await tx.folders.findMany({
                 where: {
                     user_id: session.userId,
-                    id: { in: ids }
+                    id: {
+                        in: ids
+                    }
                 }
             })
 
             const files = await tx.files.findMany({
                 where: {
                     user_id: session.userId,
-                    folder_id: { in: ids }
+                    folder_id: {
+                        in: ids
+                    }
                 }
             })
 
             const notes = await tx.notes.findMany({
                 where: {
                     user_id: session.userId,
-                    folder_id: { in: ids }
+                    folder_id: {
+                        in: ids
+                    }
                 }
             })
 
-            const folderMap = new Map(allFolders.map(folder => [folder.id, folder]))
+            const folderMap = new Map(
+                allFolders.map(folder => {
+                    return [folder.id, folder]
+                })
+            )
 
             const selectedIds = new Set(folderIds)
 
-            const getRootId = (folderId: string): string => {
+            const getRootId = (folderId: string | null): string => {
+                if (folderId === null) {
+                    throwError(400, 'Invalid folder hierarchy.')
+                }
+
                 let currentId = folderId
                 let rootId: string | null = null
                 const visited = new Set<string>()
@@ -133,64 +159,88 @@ export default defineEventHandler(async event => {
             }
 
             await tx.trash.createMany({
-                data: allFolders.map(folder => ({
-                    user_id: session.userId,
-                    item_id: folder.id,
-                    item_type: 'folder',
-                    tags: folder.tags,
-                    hidden: folder.hidden,
-                    name: folder.name,
-                    parent_folder_id: folder.parent_folder_id,
-                    root_folder_id: getRootId(folder.id)
-                }))
+                data: allFolders.map(folder => {
+                    return {
+                        user_id: session.userId,
+                        item_id: folder.id,
+                        item_type: 'folder',
+                        tags: folder.tags,
+                        hidden: folder.hidden,
+                        name: folder.name,
+                        parent_folder_id: folder.parent_folder_id,
+                        root_folder_id: getRootId(folder.id)
+                    }
+                })
             })
 
             await tx.trash.createMany({
-                data: files.map(file => ({
-                    user_id: session.userId,
-                    item_id: file.id,
-                    item_type: 'file',
-                    tags: file.tags,
-                    hidden: file.hidden,
-                    name: file.name,
-                    original_name: file.original_name,
-                    mime_type: file.mime_type,
-                    size: file.size,
-                    revision: file.revision,
-                    storage_key: file.storage_key,
-                    folder_id: file.folder_id,
-                    root_folder_id: getRootId(file.folder_id!)
-                }))
+                data: files.map(file => {
+                    return {
+                        user_id: session.userId,
+                        item_id: file.id,
+                        item_type: 'file',
+                        tags: file.tags,
+                        hidden: file.hidden,
+                        name: file.name,
+                        original_name: file.original_name,
+                        mime_type: file.mime_type,
+                        size: file.size,
+                        revision: file.revision,
+                        storage_key: file.storage_key,
+                        folder_id: file.folder_id,
+                        root_folder_id: getRootId(file.folder_id)
+                    }
+                })
             })
 
             await tx.trash.createMany({
-                data: notes.map(note => ({
-                    user_id: session.userId,
-                    item_id: note.id,
-                    item_type: 'note',
-                    tags: note.tags,
-                    hidden: note.hidden,
-                    name: note.title,
-                    content: note.content,
-                    revision: note.revision,
-                    size: note.size,
-                    folder_id: note.folder_id,
-                    root_folder_id: getRootId(note.folder_id!)
-                }))
+                data: notes.map(note => {
+                    return {
+                        user_id: session.userId,
+                        item_id: note.id,
+                        item_type: 'note',
+                        tags: note.tags,
+                        hidden: note.hidden,
+                        name: note.title,
+                        content: note.content,
+                        revision: note.revision,
+                        size: note.size,
+                        folder_id: note.folder_id,
+                        root_folder_id: getRootId(note.folder_id)
+                    }
+                })
             })
 
-            const fileIds = files.map(file => file.id)
-            const noteIds = notes.map(note => note.id)
+            const fileIds = files.map(file => {
+                return file.id
+            })
+            const noteIds = notes.map(note => {
+                return note.id
+            })
 
-            const rootIds = folderIds.filter(id => getRootId(id) === id)
+            const rootIds = folderIds.filter(id => {
+                return getRootId(id) === id
+            })
 
             await tx.favorites.deleteMany({
                 where: {
                     user_id: session.userId,
                     OR: [
-                        { folder_id: { in: ids } },
-                        { file_id: { in: fileIds } },
-                        { note_id: { in: noteIds } }
+                        {
+                            folder_id: {
+                                in: ids
+                            }
+                        },
+                        {
+                            file_id: {
+                                in: fileIds
+                            }
+                        },
+                        {
+                            note_id: {
+                                in: noteIds
+                            }
+                        }
                     ]
                 }
             })
@@ -212,12 +262,18 @@ export default defineEventHandler(async event => {
                 where: {
                     user_id: session.userId,
                     item_type: 'folder',
-                    item_id: { in: rootIds }
+                    item_id: {
+                        in: rootIds
+                    }
                 },
-                select: { id: true }
+                select: {
+                    id: true
+                }
             })
 
-            return trashed.map(item => item.id)
+            return trashed.map(item => {
+                return item.id
+            })
         })
 
         return {
@@ -227,7 +283,9 @@ export default defineEventHandler(async event => {
             trashIds
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'An unknown error occurred while deleting the folder.')
     }

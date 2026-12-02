@@ -1,6 +1,12 @@
 import type { MessageDescriptor } from '../utils/locale'
 export type NotificationKind = 'success' | 'error' | 'warning'
-export type NotificationCategory = 'activity' | 'upload' | 'library' | 'sharing' | 'account' | 'storage'
+export type NotificationCategory =
+    | 'activity'
+    | 'upload'
+    | 'library'
+    | 'sharing'
+    | 'account'
+    | 'storage'
 
 export interface NotificationInput {
     title: string
@@ -27,5 +33,8 @@ export interface ActivityNotification {
 export interface NotificationHistory {
     version: 1
     entries: ActivityNotification[]
-    seen: { key: string; at: number }[]
+    seen: {
+        key: string
+        at: number
+    }[]
 }

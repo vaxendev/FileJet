@@ -13,14 +13,18 @@ export const useNoteActions = () => {
     const activeRequests = ref(0)
     const activeDeletes = ref(0)
 
-    const isLoading = computed(() => activeRequests.value > 0 || isUploading.value)
+    const isLoading = computed(() => {
+        return activeRequests.value > 0 || isUploading.value
+    })
 
     const { isUploading, isProcessing, uploadProgress, upload } = useUpload(
         '/api/notes/upload',
         'Note'
     )
 
-    const isDeleting = computed(() => activeDeletes.value > 0)
+    const isDeleting = computed(() => {
+        return activeDeletes.value > 0
+    })
 
     const startLoading = () => {
         activeRequests.value++
@@ -48,8 +52,9 @@ export const useNoteActions = () => {
         }
     }
 
-    const uploadNote = (file: File | FileList | File[], onSuccess?: () => Promise<void>) =>
-        upload(file instanceof File ? [file] : file, onSuccess)
+    const uploadNote = (file: File | FileList | File[], onSuccess?: () => Promise<void>) => {
+        return upload(file instanceof File ? [file] : file, onSuccess)
+    }
 
     const updateNote = async (noteId: string, data: NoteData, onSuccess?: () => Promise<void>) => {
         startLoading()
@@ -63,9 +68,15 @@ export const useNoteActions = () => {
                 body: {
                     title: data.title,
                     content: data.content,
-                    ...(data.expectedRevision !== undefined ? { expectedRevision: data.expectedRevision } : {}),
+                    ...(data.expectedRevision !== undefined
+                        ? {
+                              expectedRevision: data.expectedRevision
+                          }
+                        : {}),
                     ...(data.expectedUpdatedAt !== undefined
-                        ? { expectedUpdatedAt: data.expectedUpdatedAt }
+                        ? {
+                              expectedUpdatedAt: data.expectedUpdatedAt
+                          }
                         : {})
                 }
             })
@@ -96,7 +107,9 @@ export const useNoteActions = () => {
 
             await syncTrash()
 
-            if (options.notify !== false) notifyTrashed(result, 'note')
+            if (options.notify !== false) {
+                notifyTrashed(result, 'note')
+            }
 
             await onSuccess?.()
 
@@ -132,7 +145,9 @@ export const useNoteActions = () => {
 
             await syncTrash()
 
-            if (options.notify !== false) notifyTrashed(result, 'note', true)
+            if (options.notify !== false) {
+                notifyTrashed(result, 'note', true)
+            }
 
             return result
         } finally {

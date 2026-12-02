@@ -83,7 +83,9 @@ export default defineEventHandler(async event => {
             trashIds: [trashId]
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'An unknown error occurred while deleting the note.')
     }

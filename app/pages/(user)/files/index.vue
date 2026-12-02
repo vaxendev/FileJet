@@ -1,14 +1,21 @@
 <template>
-    <QuickPreviewScope :items="quickPreviewItems" :selected-ids="selectedFiles" class="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+    <QuickPreviewScope
+        :items="quickPreviewItems"
+        :selected-ids="selectedFiles"
+        class="flex min-h-0 w-full flex-1 flex-col overflow-hidden"
+    >
         <div class="mb-3 flex shrink-0 flex-col gap-3">
             <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
                 <SearchBox
                     v-model="searchQuery"
-                    class="files-search max-w-lg grow basis-72 max-tablet:basis-full max-tablet:max-w-none"
-                    :placeholder='$msg("Search files...")'
+                    class="files-search max-w-lg grow basis-72 max-tablet:max-w-none
+                        max-tablet:basis-full"
+                    :placeholder="$msg('Search files...')"
                 />
-
-                <div class="flex min-w-0 flex-wrap items-center gap-2 max-tablet:w-full max-tablet:justify-between">
+                <div
+                    class="flex min-w-0 flex-wrap items-center gap-2 max-tablet:w-full
+                        max-tablet:justify-between"
+                >
                     <ViewSwitcher v-model="viewMode" />
                     <UploadButton
                         :text="$msg('Upload')"
@@ -17,20 +24,23 @@
                     />
                 </div>
             </div>
-
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <ItemFilters
                     v-model="activeCategory"
                     :options="filterOptions"
                 />
-
-                <div class="browse-sort-controls ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
-                    <TagFilter v-model="activeTag" :items="files" />
+                <div
+                    class="browse-sort-controls ml-auto flex max-w-full flex-wrap items-center
+                        justify-end gap-2"
+                >
+                    <TagFilter
+                        v-model="activeTag"
+                        :items="files"
+                    />
                     <SortDropdown v-model="sortMode" />
                 </div>
             </div>
         </div>
-
         <DataView
             :view-mode="viewMode"
             :is-loading="isInitialLoading"
@@ -38,34 +48,40 @@
             @drop="handleDrop"
         >
             <template #loading>
-                <div class="loading-state text-label text-[0.85rem]">{{ $msg("Loading files...") }}</div>
+                <div class="loading-state text-[0.85rem] text-label">
+                    {{ $msg('Loading files...') }}
+                </div>
             </template>
             <template
                 v-if="!isInitialLoading && filteredFiles.length === 0"
                 #empty
             >
-                <div class="empty-state w-full min-h-48 py-8 px-4 flex flex-col items-center justify-center gap-2 text-center">
+                <div
+                    class="empty-state flex min-h-48 w-full flex-col items-center justify-center gap-2
+                        px-4 py-8 text-center"
+                >
                     <Icon
                         name="solar:file-bold"
                         size="2.5rem"
-                        class="empty-state-icon block shrink-0 mb-2 text-accent text-[2.5rem]"
+                        class="empty-state-icon mb-2 block shrink-0 text-[2.5rem] text-accent"
                     />
-                    <strong class="text-foreground text-sm font-semibold leading-normal">{{
-                        error
-                            ? $msg('Unable to load files')
-                            : files.length
-                              ? $msg('No matching files')
-                              : $msg('No files yet')
-                    }}</strong>
-                    <span class="empty-state-description text-muted text-sm font-normal leading-normal">{{
-                        error ||
-                        (files.length
-                            ? $msg('Try a different search or filter.')
-                            : $msg('Upload your first file to get started.'))
-                    }}</span>
+                    <strong class="text-sm leading-normal font-semibold text-foreground">
+                        {{
+                            emptyStateTitle
+                        }}
+                    </strong>
+                    <span
+                        class="empty-state-description text-sm leading-normal font-normal text-muted"
+                    >
+                        {{
+                            error ||
+                            (files.length
+                                ? $msg('Try a different search or filter.')
+                                : $msg('Upload your first file to get started.'))
+                        }}
+                    </span>
                 </div>
             </template>
-
             <template #list>
                 <div class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
                     <table
@@ -73,7 +89,7 @@
                     >
                         <thead>
                             <tr>
-                                <th class="w-14 pr-3 text-center file-table-heading">
+                                <th class="file-table-heading w-14 pr-3 text-center">
                                     <input
                                         type="checkbox"
                                         class="file-checkbox"
@@ -83,36 +99,50 @@
                                         @change="toggleSelectAll"
                                     />
                                 </th>
-
-                                <th class="w-[42%] file-table-heading">
+                                <th class="file-table-heading w-[42%]">
                                     <div class="flex items-center gap-[0.3rem]">
-                                        {{ $msg("Name") }}
+                                        {{ $msg('Name') }}
                                         <Icon
                                             name="solar:sort-vertical-linear"
                                             class="text-base leading-[inherit]"
                                         />
                                     </div>
                                 </th>
-
-                                <th class="file-table-heading">{{ $msg("Type") }}</th>
-                                <th class="file-table-heading">{{ $msg("Size") }}</th>
-                                <th class="file-table-heading">{{ $msg("Modified") }}</th>
-                                <th class="file-table-heading">{{ $msg("Actions") }}</th>
+                                <th class="file-table-heading">
+                                    {{ $msg('Type') }}
+                                </th>
+                                <th class="file-table-heading">
+                                    {{ $msg('Size') }}
+                                </th>
+                                <th class="file-table-heading">
+                                    {{ $msg('Modified') }}
+                                </th>
+                                <th class="file-table-heading">
+                                    {{ $msg('Actions') }}
+                                </th>
                             </tr>
                         </thead>
-
-                        <tbody class="text-secondary text-[0.85rem]">
-                            <tr class="transition-colors duration-200"
+                        <tbody class="text-[0.85rem] text-secondary">
+                            <tr
+                                class="transition-colors duration-200"
                                 v-for="file in paginatedFiles"
                                 :key="file.id"
-                                :data-preview-id="file.id" tabindex="0" aria-keyshortcuts="Space"
-                                :class="selectedFiles.includes(file.id)
-                                    ? 'bg-accent/12 text-content hover:bg-accent/18'
-                                    : 'hover:bg-surface-hover'"
+                                :data-preview-id="file.id"
+                                tabindex="0"
+                                aria-keyshortcuts="Space"
+                                :class="
+                                    selectedFiles.includes(file.id)
+                                        ? 'bg-accent/12 text-content hover:bg-accent/18'
+                                        : 'hover:bg-surface-hover'
+                                "
                                 @click="openFile(file)"
                                 @contextmenu.prevent.stop="openContextMenu($event, file.id)"
                             >
-                                <td class="item-selection-cell h-[4.2rem] w-14 pr-3 text-center file-table-cell" @click.stop>
+                                <td
+                                    class="item-selection-cell h-[4.2rem] w-14 file-table-cell pr-3
+                                        text-center"
+                                    @click.stop
+                                >
                                     <input
                                         v-model="selectedFiles"
                                         type="checkbox"
@@ -121,7 +151,6 @@
                                         :disabled="isLoading || isBulkDeleting"
                                     />
                                 </td>
-
                                 <td class="item-name-cell h-[4.2rem] w-[42%] file-table-cell">
                                     <div class="flex items-center gap-3">
                                         <div class="mobile-list-preview">
@@ -131,36 +160,60 @@
                                                 :alt="file.name"
                                                 loading="lazy"
                                             />
-                                            <template v-else-if="file.mime_type?.startsWith('video/')">
+                                            <template
+                                                v-else-if="file.mime_type?.startsWith('video/')"
+                                            >
                                                 <video
                                                     :src="`/api/files/${file.id}/preview`"
                                                     preload="metadata"
                                                     muted
                                                     playsinline
                                                 />
-                                                <Icon class="mobile-list-play" name="solar:play-bold" />
+                                                <Icon
+                                                    class="mobile-list-play"
+                                                    name="solar:play-bold"
+                                                />
                                             </template>
-                                            <Icon v-else :name="getFileIcon(file.mime_type, file.original_name)" />
-                                        </div>
-                                        <div
-                                            class="file-icon flex shrink-0 items-center justify-center rounded-md text-on-primary text-[1.15rem]
-                                                size-[2.4rem]"
-                                            :class="selectedFiles.includes(file.id) ? 'bg-primary/80' : 'bg-primary'"
-                                        >
                                             <Icon
+                                                v-else
                                                 :name="
-                                                    getFileIcon(file.mime_type, file.original_name)
+                                                    getFileIcon(
+                                                        file.mime_type,
+                                                        file.original_name
+                                                    )
                                                 "
                                             />
                                         </div>
-
+                                        <div
+                                            class="file-icon flex size-[2.4rem] shrink-0 items-center
+                                                justify-center rounded-md text-[1.15rem]
+                                                text-on-primary"
+                                            :class="
+                                                selectedFiles.includes(file.id)
+                                                    ? 'bg-primary/80'
+                                                    : 'bg-primary'
+                                            "
+                                        >
+                                            <Icon
+                                                :name="
+                                                    getFileIcon(
+                                                        file.mime_type,
+                                                        file.original_name
+                                                    )
+                                                "
+                                            />
+                                        </div>
                                         <div class="flex min-w-0 flex-col gap-1">
                                             <input
                                                 type="text"
-                                                class="list-name-input w-lg min-w-0 max-w-full text-ellipsis whitespace-nowrap rounded-lg border
-                                                    bg-transparent text-sm leading-normal font-semibold text-foreground outline-none
-                                                    disabled:pointer-events-none border-transparent is-active:py-[0.2rem] is-active:px-[0.4rem]
-                                                    is-active:border-primary"
+                                                class="list-name-input w-lg max-w-full min-w-0
+                                                    rounded-lg border border-transparent
+                                                    bg-transparent text-sm leading-normal
+                                                    font-semibold text-ellipsis whitespace-nowrap
+                                                    text-foreground outline-none
+                                                    disabled:pointer-events-none
+                                                    is-active:border-primary is-active:px-[0.4rem]
+                                                    is-active:py-[0.2rem]"
                                                 :data-file-id="file.id"
                                                 :class="{ active: editingFileId === file.id }"
                                                 :value="
@@ -176,26 +229,49 @@
                                                 "
                                                 @keyup.enter="saveRename(file)"
                                                 @blur="
-                                                    editingFileId === file.id && saveRename(file)
+                                                    editingFileId === file.id &&
+                                                    saveRename(file)
                                                 "
                                                 @click.stop
                                             />
-                                            <span class="whitespace-nowrap text-xs leading-normal text-muted">
-                                                {{ formatFileSize(file.size) }} •
-                                                {{ formatFileTime(file.created_at) }}
+                                            <span
+                                                class="text-xs leading-normal whitespace-nowrap
+                                                    text-muted"
+                                            >
+                                                {{ formatFileSize(file.size) }} • {{ formatFileTime(file.created_at) }}
                                             </span>
                                         </div>
                                     </div>
-                                <ItemTags :tags="file.tags" />
+                                    <ItemTags :tags="file.tags" />
                                 </td>
-
-                                <td :data-label='$msg("Type")' class="item-meta-cell h-[4.2rem] file-table-cell">{{ getFileType(file.original_name) }}</td>
-                                <td :data-label='$msg("Size")' class="item-meta-cell h-[4.2rem] file-table-cell">{{ formatFileSize(file.size) }}</td>
-                                <td :data-label='$msg("Modified")' class="item-meta-cell h-[4.2rem] file-table-cell">{{ formatFileTime(file.updated_at) }}</td>
-
-                                <td class="item-actions-cell h-[4.2rem] file-table-cell" @click.stop>
+                                <td
+                                    :data-label="$msg('Type')"
+                                    class="item-meta-cell h-[4.2rem] file-table-cell"
+                                >
+                                    {{ getFileType(file.original_name) }}
+                                </td>
+                                <td
+                                    :data-label="$msg('Size')"
+                                    class="item-meta-cell h-[4.2rem] file-table-cell"
+                                >
+                                    {{ formatFileSize(file.size) }}
+                                </td>
+                                <td
+                                    :data-label="$msg('Modified')"
+                                    class="item-meta-cell h-[4.2rem] file-table-cell"
+                                >
+                                    {{ formatFileTime(file.updated_at) }}
+                                </td>
+                                <td
+                                    class="item-actions-cell h-[4.2rem] file-table-cell"
+                                    @click.stop
+                                >
                                     <ItemMenu
-                                        :ref="menu => setFileMenuRef(file.id, menu)"
+                                        :ref="
+                                            menu => {
+                                                return setFileMenuRef(file.id, menu)
+                                            }
+                                        "
                                         hideable
                                         @hide="setHidden('file', file.id)"
                                         type="file"
@@ -214,13 +290,15 @@
                     </table>
                 </div>
             </template>
-
             <template #grid>
                 <ItemGrid>
-                    <ItemGridCard :tags="file.tags"
+                    <ItemGridCard
+                        :tags="file.tags"
                         v-for="file in paginatedFiles"
                         :key="file.id"
-                                :data-preview-id="file.id" tabindex="0" aria-keyshortcuts="Space"
+                        :data-preview-id="file.id"
+                        tabindex="0"
+                        aria-keyshortcuts="Space"
                         class="file-grid-card group/file-grid-card"
                         :selected="selectedFiles.includes(file.id)"
                         :title="file.name"
@@ -237,8 +315,9 @@
                         >
                             <div
                                 v-if="file.mime_type?.startsWith('video/')"
-                                class="video-play-icon pointer-events-none absolute top-1/2 left-1/2 z-1 grid size-12 -translate-x-1/2
-                                    -translate-y-1/2 place-items-center rounded-full bg-black/65 text-on-primary text-[1.4rem]
+                                class="video-play-icon pointer-events-none absolute top-1/2 left-1/2 z-1
+                                    grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center
+                                    rounded-full bg-black/65 text-[1.4rem] text-on-primary
                                     group-hover/file-grid-card:bg-[rgba(60,_71,_190,_0.9)]"
                             >
                                 <Icon name="solar:play-bold" />
@@ -248,24 +327,29 @@
                                 :src="`/api/files/${file.id}/preview`"
                                 :alt="file.name"
                                 loading="lazy"
-                                class="file-preview-image object-cover block transition-transform duration-250
-                                    group-hover/file-card:scale-[1.035] size-full"
+                                class="file-preview-image block size-full object-cover
+                                    transition-transform duration-250
+                                    group-hover/file-card:scale-[1.035]"
                             />
                             <video
                                 v-else
                                 :src="`/api/files/${file.id}/preview`"
-                                class="file-preview-image object-cover block transition-transform duration-250
-                                    group-hover/file-card:scale-[1.035] size-full"
+                                class="file-preview-image block size-full object-cover
+                                    transition-transform duration-250
+                                    group-hover/file-card:scale-[1.035]"
                                 preload="metadata"
                                 muted
                                 playsinline
                             />
                         </template>
                         <template #actions>
-                            <label class="file-select flex items-center justify-center bg-selection-surface border border-selection-border
-                                rounded-full cursor-pointer size-8">
+                            <label
+                                class="file-select flex size-8 cursor-pointer items-center
+                                    justify-center rounded-full border border-selection-border
+                                    bg-selection-surface"
+                            >
                                 <input
-                                    class="file-checkbox m-0 accent-accent cursor-pointer size-[1.1rem]"
+                                    class="file-checkbox m-0 size-[1.1rem] cursor-pointer accent-accent"
                                     v-model="selectedFiles"
                                     type="checkbox"
                                     :value="file.id"
@@ -273,7 +357,11 @@
                                 />
                             </label>
                             <ItemMenu
-                                :ref="menu => setFileMenuRef(file.id, menu)"
+                                :ref="
+                                    menu => {
+                                        return setFileMenuRef(file.id, menu)
+                                    }
+                                "
                                 hideable
                                 @hide="setHidden('file', file.id)"
                                 type="file"
@@ -302,9 +390,11 @@
                             />
                         </template>
                         <template #metadata>
-                            <span class="min-w-0 first:shrink-0 truncate">{{ formatFileSize(file.size) }}</span>
-                            ·
-                            <span class="min-w-0 first:shrink-0 truncate">{{ formatFileTime(file.created_at) }}</span>
+                            <span class="min-w-0 truncate first:shrink-0">
+                                {{ formatFileSize(file.size) }}
+                            </span> · <span class="min-w-0 truncate first:shrink-0">
+                                {{ formatFileTime(file.created_at) }}
+                            </span>
                         </template>
                     </ItemGridCard>
                 </ItemGrid>
@@ -315,7 +405,6 @@
             :progress="uploadProgress"
             :processing="isProcessing"
         />
-
         <Pagination
             v-model="currentPage"
             :total-pages="totalPages"
@@ -369,9 +458,9 @@ const { addFavorite, removeFavorite } = useFavoriteActions()
 const { files, favorites, pending, error, fetchAll } = useUser()
 const { setHidden } = useHiddenItems()
 
-const isInitialLoading = computed(
-    () => pending.value && files.value.length === 0 && !isUploading.value
-)
+const isInitialLoading = computed(() => {
+    return pending.value && files.value.length === 0 && !isUploading.value
+})
 
 await fetchAll()
 
@@ -381,8 +470,24 @@ if (error.value) {
 
 const activeTag = ref('')
 const matchesTaggedSearch = (name: string, tags: string[] | undefined, value: string) => {
-    const query = value.trim().normalize('NFKC').toLowerCase(), values = tags ?? []
-    return (!activeTag.value || values.some(tag => tag.toLowerCase() === activeTag.value)) && (query.startsWith('#') ? values.some(tag => tag.toLowerCase() === query.slice(1)) : [name, ...values].some(text => text.toLowerCase().includes(query)))
+    const query = value.trim().normalize('NFKC').toLowerCase()
+    const values = tags ?? []
+    if (
+        activeTag.value &&
+        !values.some(tag => {
+            return tag.toLowerCase() === activeTag.value
+        })
+    ) {
+        return false
+    }
+    if (query.startsWith('#')) {
+        return values.some(tag => {
+            return tag.toLowerCase() === query.slice(1)
+        })
+    }
+    return [name, ...values].some(text => {
+        return text.toLowerCase().includes(query)
+    })
 }
 const searchQuery = ref('')
 const viewMode = ref<'grid' | 'list'>('grid')
@@ -392,8 +497,11 @@ const filterOptions = ['All', 'Images', 'Documents', 'Videos', 'Compressed', 'Ot
 const fileMenus = new Map<string, InstanceType<typeof ItemMenu>>()
 
 const setFileMenuRef = (fileId: string, menu: Element | ComponentPublicInstance | null) => {
-    if (menu) fileMenus.set(fileId, menu as InstanceType<typeof ItemMenu>)
-    else fileMenus.delete(fileId)
+    if (menu) {
+        fileMenus.set(fileId, menu as InstanceType<typeof ItemMenu>)
+    } else {
+        fileMenus.delete(fileId)
+    }
 }
 
 const openContextMenu = (event: MouseEvent, fileId: string) => {
@@ -418,7 +526,9 @@ const startRename = async (file: any) => {
 const handleDrop = (event: DragEvent) => {
     const droppedFiles = event.dataTransfer?.files
 
-    if (droppedFiles?.length) return handleFiles(droppedFiles)
+    if (droppedFiles?.length) {
+        return handleFiles(droppedFiles)
+    }
 }
 
 const filteredFiles = computed(() => {
@@ -439,13 +549,19 @@ const { itemsPerPage } = useBrowsePreferences(viewMode, sortMode)
 const { sortedItems: sortedFiles } = useSort(
     filteredFiles,
     sortMode,
-    file => file.name,
-    file => file.created_at
+    file => {
+        return file.name
+    },
+    file => {
+        return file.created_at
+    }
 )
 
 const handleFiles = async (files: FileList) => {
     if (!files.length) {
-        openToast(localize("Please select a file"), 'error', { notification: false })
+        openToast(localize('Please select a file'), 'error', {
+            notification: false
+        })
 
         return
     }
@@ -454,12 +570,22 @@ const handleFiles = async (files: FileList) => {
         await uploadFiles(files, async () => {
             await fetchAll()
 
-            if (error.value) throw new Error(error.value)
+            if (error.value) {
+                throw new Error(error.value)
+            }
         })
 
-        openToast(localize("File uploaded successfully."), 'success', { notification: { get title() { return localize("Upload complete") }, category: 'upload', href: '/files' } })
+        openToast(localize('File uploaded successfully.'), 'success', {
+            notification: {
+                get title() {
+                    return localize('Upload complete')
+                },
+                category: 'upload',
+                href: '/files'
+            }
+        })
     } catch (err: any) {
-        openToast(resolveApiError(err, localize("File upload failed.")), 'error')
+        openToast(resolveApiError(err, localize('File upload failed.')), 'error')
     }
 }
 
@@ -482,23 +608,35 @@ const saveRename = async (file: any) => {
 
         editingFileId.value = null
 
-        openToast(localize("File renamed successfully"), 'success', { notification: { get title() { return localize("File renamed") }, category: 'library', href: '/files' } })
+        openToast(localize('File renamed successfully'), 'success', {
+            notification: {
+                get title() {
+                    return localize('File renamed')
+                },
+                category: 'library',
+                href: '/files'
+            }
+        })
     } catch (err: any) {
-        openToast(resolveApiError(err, localize("File could not be renamed.")), 'error')
+        openToast(resolveApiError(err, localize('File could not be renamed.')), 'error')
     }
 }
 
 const handleCopy = async (fileId: string) => {
     try {
-        const file = files.value.find(file => file.id === fileId)
+        const file = files.value.find(file => {
+            return file.id === fileId
+        })
 
-        if (!file) throw new Error(localize("File not found."))
+        if (!file) {
+            throw new Error(localize('File not found.'))
+        }
 
         await copyFile(file)
-        openToast(localize("Copied to clipboard."), 'success')
+        openToast(localize('Copied to clipboard.'), 'success')
     } catch (err: any) {
         openToast(
-            resolveApiError(err, localize("File could not be copied to the clipboard.")),
+            resolveApiError(err, localize('File could not be copied to the clipboard.')),
             'error'
         )
     }
@@ -508,17 +646,19 @@ const handleDownload = async (fileId: string) => {
     try {
         await downloadFile(fileId)
     } catch (err: any) {
-        openToast(resolveApiError(err, localize("File could not be downloaded.")), 'error')
+        openToast(resolveApiError(err, localize('File could not be downloaded.')), 'error')
     }
 }
 
 const handleDelete = async (fileId: any) => {
-    if (isLoading.value || isBulkDeleting.value) return
+    if (isLoading.value || isBulkDeleting.value) {
+        return
+    }
 
     try {
         await deleteFile(fileId)
     } catch (err: any) {
-        openToast(resolveApiError(err, localize("File could not be deleted.")), 'error')
+        openToast(resolveApiError(err, localize('File could not be deleted.')), 'error')
     }
 }
 
@@ -534,7 +674,7 @@ const handleFavorite = async (file: any) => {
             await removeFavorite(file.id, 'file')
             await fetchAll()
 
-            openToast(localize("File removed from favorites."), 'success')
+            openToast(localize('File removed from favorites.'), 'success')
 
             return
         }
@@ -542,9 +682,9 @@ const handleFavorite = async (file: any) => {
         await addFavorite(file.id, 'file')
         await fetchAll()
 
-        openToast(localize("File favorited successfully."), 'success')
+        openToast(localize('File favorited successfully.'), 'success')
     } catch (err: any) {
-        openToast(resolveApiError(err, localize("File could not be favorited")), 'error')
+        openToast(resolveApiError(err, localize('File could not be favorited')), 'error')
     }
 }
 
@@ -556,27 +696,39 @@ const {
 
 const { selectedItems: selectedFiles, allSelected, toggleSelectAll } = useSelection(paginatedFiles)
 
-const selectionItems = computed(() =>
-    selectedFiles.value.map(id => ({ id, type: 'file' as const }))
-)
+const selectionItems = computed(() => {
+    return selectedFiles.value.map(id => {
+        return {
+            id,
+            type: 'file' as const
+        }
+    })
+})
 
 const handleSelectionMoved = async () => {
     selectedFiles.value = []
     await fetchAll()
 
-    if (error.value) openToast(error.value, 'error')
+    if (error.value) {
+        openToast(error.value, 'error')
+    }
 }
 
 const isBulkDeleting = ref(false)
 
-const partiallySelected = computed(
-    () =>
+const partiallySelected = computed(() => {
+    return (
         !allSelected.value &&
-        paginatedFiles.value.some(file => selectedFiles.value.includes(file.id))
-)
+        paginatedFiles.value.some(file => {
+            return selectedFiles.value.includes(file.id)
+        })
+    )
+})
 
 const handleDeleteSelected = async () => {
-    if (!selectedFiles.value.length || isLoading.value || isBulkDeleting.value) return
+    if (!selectedFiles.value.length || isLoading.value || isBulkDeleting.value) {
+        return
+    }
 
     isBulkDeleting.value = true
 
@@ -584,25 +736,37 @@ const handleDeleteSelected = async () => {
         const result = await deleteFiles([...selectedFiles.value])
         const deletedIds = new Set(result.deletedIds)
 
-        selectedFiles.value = selectedFiles.value.filter(id => !deletedIds.has(id))
-        files.value = files.value.filter(file => !deletedIds.has(file.id))
+        selectedFiles.value = selectedFiles.value.filter(id => {
+            return !deletedIds.has(id)
+        })
+        files.value = files.value.filter(file => {
+            return !deletedIds.has(file.id)
+        })
 
         if (result.failedIds.length) {
-            openToast(localize("{p0} items could not be moved to Trash.", { p0: result.failedIds.length }), 'error')
+            openToast(
+                localize('{p0} items could not be moved to Trash.', {
+                    p0: result.failedIds.length
+                }),
+                'error'
+            )
         }
     } catch (err: any) {
-        openToast(
-            resolveApiError(err, localize("Selected files could not be deleted.")),
-            'error'
-        )
+        openToast(resolveApiError(err, localize('Selected files could not be deleted.')), 'error')
     } finally {
         isBulkDeleting.value = false
     }
 }
 
 watch(files, items => {
-    const availableIds = new Set(items.map(file => file.id))
-    selectedFiles.value = selectedFiles.value.filter(id => availableIds.has(id))
+    const availableIds = new Set(
+        items.map(file => {
+            return file.id
+        })
+    )
+    selectedFiles.value = selectedFiles.value.filter(id => {
+        return availableIds.has(id)
+    })
 })
 
 watch(totalPages, total => {
@@ -612,6 +776,29 @@ watch(totalPages, total => {
 watch([searchQuery, activeCategory, sortMode, viewMode], () => {
     currentPage.value = 1
 })
-const quickPreviewItems = computed(() => paginatedFiles.value.map(file => ({ id: file.id, type: 'file' as const, name: file.original_name || file.name, mime_type: file.mime_type, size: file.size })))
-watch(activeTag, () => { currentPage.value = 1; selectedFiles.value = [] })
+const quickPreviewItems = computed(() => {
+    return paginatedFiles.value.map(file => {
+        return {
+            id: file.id,
+            type: 'file' as const,
+            name: file.original_name || file.name,
+            mime_type: file.mime_type,
+            size: file.size
+        }
+    })
+})
+watch(activeTag, () => {
+    currentPage.value = 1
+    selectedFiles.value = []
+})
+
+const emptyStateTitle = computed(() => {
+    if (error.value) {
+        return localize('Unable to load files')
+    }
+    if (files.value.length) {
+        return localize('No matching files')
+    }
+    return localize('No files yet')
+})
 </script>

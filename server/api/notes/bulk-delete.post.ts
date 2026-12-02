@@ -22,7 +22,9 @@ export default defineEventHandler(async event => {
             !Array.isArray(ids) ||
             ids.length < 1 ||
             ids.length > 200 ||
-            ids.some(id => typeof id !== 'string' || !isUuid(id))
+            ids.some(id => {
+                return typeof id !== 'string' || !isUuid(id)
+            })
         ) {
             throwError(400, 'Invalid note IDs.')
         }
@@ -43,27 +45,41 @@ export default defineEventHandler(async event => {
             if (notes.length !== noteIds.length) {
                 throwError(404, 'One or more notes not found.')
             }
-            await protectHiddenRows(event, session.userId, notes.map(note => ({ hidden: note.hidden, folderId: note.folder_id })), tx)
+            await protectHiddenRows(
+                event,
+                session.userId,
+                notes.map(note => {
+                    return {
+                        hidden: note.hidden,
+                        folderId: note.folder_id
+                    }
+                }),
+                tx
+            )
 
             await tx.trash.createMany({
-                data: notes.map(note => ({
-                    user_id: session.userId,
-                    item_id: note.id,
-                    item_type: 'note',
-                    revision: note.revision,
-                    tags: note.tags,
-                    hidden: note.hidden,
-                    name: note.title,
-                    content: note.content,
-                    size: note.size,
-                    folder_id: note.folder_id
-                }))
+                data: notes.map(note => {
+                    return {
+                        user_id: session.userId,
+                        item_id: note.id,
+                        item_type: 'note',
+                        revision: note.revision,
+                        tags: note.tags,
+                        hidden: note.hidden,
+                        name: note.title,
+                        content: note.content,
+                        size: note.size,
+                        folder_id: note.folder_id
+                    }
+                })
             })
 
             await tx.favorites.deleteMany({
                 where: {
                     user_id: session.userId,
-                    note_id: { in: noteIds }
+                    note_id: {
+                        in: noteIds
+                    }
                 }
             })
 
@@ -84,12 +100,18 @@ export default defineEventHandler(async event => {
                 where: {
                     user_id: session.userId,
                     item_type: 'note',
-                    item_id: { in: noteIds }
+                    item_id: {
+                        in: noteIds
+                    }
                 },
-                select: { id: true }
+                select: {
+                    id: true
+                }
             })
 
-            return trashed.map(item => item.id)
+            return trashed.map(item => {
+                return item.id
+            })
         })
 
         return {
@@ -99,7 +121,9 @@ export default defineEventHandler(async event => {
             trashIds
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'An unknown error occurred while deleting the note.')
     }

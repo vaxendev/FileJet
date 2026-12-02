@@ -1,7 +1,7 @@
 <template>
     <div
-        class="data-view relative flex flex-col flex-1 min-w-0 min-h-0 rounded-panel
-            with-list-pagination:rounded-bl-none with-list-pagination:rounded-br-none"
+        class="data-view relative flex min-h-0 min-w-0 flex-1 flex-col rounded-panel
+            with-list-pagination:rounded-br-none with-list-pagination:rounded-bl-none"
         :class="{ 'drag-active': isDragging }"
         @dragenter="dragenter"
         @dragover="handleDragover"
@@ -9,11 +9,13 @@
         @drop="drop"
     >
         <div
-            class="view-content flex-1 min-h-0 min-w-0"
-            :class="[
-                viewMode === 'list' ? 'list-view' : 'grid-view',
-                { 'empty-view': $slots.empty && !isLoading, 'loading-view': isLoading }
-            ]"
+            class="view-content min-h-0 min-w-0 flex-1"
+            :class="
+                [
+                    viewMode === 'list' ? 'list-view' : 'grid-view',
+                    { 'empty-view': $slots.empty && !isLoading, 'loading-view': isLoading }
+                ]
+            "
         >
             <slot
                 v-if="isLoading"
@@ -31,11 +33,19 @@
         <Transition name="fade">
             <div
                 v-if="isDragging"
-                class="drop-overlay absolute inset-0 flex items-center justify-center border-2 border-dashed
-                    border-highlight rounded-[inherit] pointer-events-none z-20"
+                class="drop-overlay pointer-events-none absolute inset-0 z-20 flex items-center
+                    justify-center rounded-[inherit] border-2 border-dashed border-highlight"
             >
-                <span class="drop-message flex items-center gap-2 max-w-[calc(100%_-_2rem)] py-3 px-4 text-content bg-surface
-                    border border-divider rounded-md text-sm leading-[inherit] font-medium text-center"><Icon class="text-accent shrink-0" name="solar:cloud-upload-bold" />{{ $msg(dropText) }}</span>
+                <span
+                    class="drop-message flex max-w-[calc(100%_-_2rem)] items-center gap-2 rounded-md
+                        border border-divider bg-surface px-4 py-3 text-center text-sm
+                        leading-[inherit] font-medium text-content"
+                >
+                    <Icon
+                        class="shrink-0 text-accent"
+                        name="solar:cloud-upload-bold"
+                    />{{ $msg(dropText) }}
+                </span>
             </div>
         </Transition>
     </div>
@@ -56,20 +66,28 @@ const emit = defineEmits<{
 }>()
 
 const { isDragging, dragenter, dragover, dragleave, drop } = useFileDrop(
-    event => emit('drop', event),
-    () => Boolean(props.dropText)
+    event => {
+        return emit('drop', event)
+    },
+    () => {
+        return Boolean(props.dropText)
+    }
 )
 
 const handleDragover = (event: DragEvent) => {
     dragover(event)
 
-    if (isDragging.value) emit('dragover', event)
+    if (isDragging.value) {
+        emit('dragover', event)
+    }
 }
 
 const handleDragleave = (event: DragEvent) => {
     dragleave(event)
 
-    if (!isDragging.value) emit('dragleave', event)
+    if (!isDragging.value) {
+        emit('dragleave', event)
+    }
 }
 </script>
 

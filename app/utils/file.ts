@@ -1,6 +1,8 @@
 import { currentLocaleTag } from './messages.ts'
 export const canCopyFile = (mimeType: string | null | undefined, fileName = '') => {
-    if (fileName.trim().toLowerCase().endsWith('.exe')) return false
+    if (fileName.trim().toLowerCase().endsWith('.exe')) {
+        return false
+    }
 
     return /^(text|image)\//.test(mimeType?.toLowerCase() ?? '')
 }
@@ -20,7 +22,9 @@ export const getFileIcon = (mimeType: string | null, fileName: string = '') => {
         return 'solar:code-file-bold'
     }
 
-    if (!mimeType) return 'solar:file-bold'
+    if (!mimeType) {
+        return 'solar:file-bold'
+    }
 
     if (mimeType === 'application/pdf') {
         return 'solar:file-text-bold'
@@ -83,7 +87,16 @@ export const getFileCategory = (fileName: string) => {
 
 export const formatFileSize = (bytes: number | string) => {
     const size = Number(bytes)
-    const unit = size < 1024 ? 0 : size < 1024 ** 2 ? 1 : size < 1024 ** 3 ? 2 : 3
+    let unit
+    if (size < 1024) {
+        unit = 0
+    } else if (size < 1024 ** 2) {
+        unit = 1
+    } else if (size < 1024 ** 3) {
+        unit = 2
+    } else {
+        unit = 3
+    }
     const amount = (size / 1024 ** unit).toLocaleString(currentLocaleTag(), {
         minimumFractionDigits: unit ? 1 : 0,
         maximumFractionDigits: unit ? 1 : 0
@@ -92,7 +105,9 @@ export const formatFileSize = (bytes: number | string) => {
 }
 
 export const formatFileTime = (date: string | null) => {
-    if (!date) return ''
+    if (!date) {
+        return ''
+    }
 
     return new Date(date).toLocaleDateString(currentLocaleTag())
 }

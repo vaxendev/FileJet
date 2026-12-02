@@ -1,25 +1,38 @@
 <template>
-    <div class="login-page w-full min-h-dvh p-4 bg-canvas flex justify-center items-center">
-        <div class="login-card w-full max-w-152 p-8 max-mobile:p-5 bg-surface border border-control-border rounded-3xl
-            flex flex-col">
-            <h2 class="[font-family:Arial,_Helvetica,_sans-serif] text-[1.8rem] text-foreground mt-0 mr-0 mb-14 ml-0">{{ $msg("Login") }}</h2>
-
-            <div class="form-group flex flex-col mt-0 mr-0 mb-8 ml-0 gap-[0.3rem]">
-                <label class="block [font-family:Arial,_Helvetica,_sans-serif] text-sm leading-[inherit] font-medium
-                    text-foreground uppercase">{{ $msg("Username") }}<i class="text-danger not-italic ml-1">*</i></label>
-                <input class="w-full text-base leading-[inherit] p-3.5 bg-control text-foreground border border-control-border
-                    rounded-md outline-none focus:border focus:border-highlight"
+    <div class="login-page flex min-h-dvh w-full items-center justify-center bg-canvas p-4">
+        <div
+            class="login-card flex w-full max-w-152 flex-col rounded-3xl border border-control-border
+                bg-surface p-8 max-mobile:p-5"
+        >
+            <h2
+                class="m-0 mb-14 font-login text-[1.8rem]
+                    text-foreground"
+            >
+                {{ $msg('Login') }}
+            </h2>
+            <div class="form-group m-0 mb-8 flex flex-col gap-[0.3rem]">
+                <label
+                    class="block font-login text-sm leading-[inherit]
+                        font-medium text-foreground uppercase"
+                >{{ $msg('Username') }}<i class="ml-1 text-danger not-italic">*</i></label>
+                <input
+                    class="w-full rounded-md border border-control-border bg-control p-3.5 text-base
+                        leading-[inherit] text-foreground outline-none focus:border
+                        focus:border-highlight"
                     type="text"
                     v-model="username"
                 />
             </div>
-
-            <div class="form-group flex flex-col mt-0 mr-0 mb-8 ml-0 gap-[0.3rem]">
-                <label class="block [font-family:Arial,_Helvetica,_sans-serif] text-sm leading-[inherit] font-medium
-                    text-foreground uppercase">{{ $msg("Password") }}<i class="text-danger not-italic ml-1">*</i></label>
+            <div class="form-group m-0 mb-8 flex flex-col gap-[0.3rem]">
+                <label
+                    class="block font-login text-sm leading-[inherit]
+                        font-medium text-foreground uppercase"
+                >{{ $msg('Password') }}<i class="ml-1 text-danger not-italic">*</i></label>
                 <div class="input-box relative w-full">
-                    <input class="w-full text-base leading-[inherit] p-3.5 bg-control text-foreground border border-control-border
-                        rounded-md outline-none pr-12 focus:border focus:border-highlight"
+                    <input
+                        class="w-full rounded-md border border-control-border bg-control p-3.5 pr-12
+                            text-base leading-[inherit] text-foreground outline-none focus:border
+                            focus:border-highlight"
                         :type="isView ? 'text' : 'password'"
                         @keyup.enter="handleLogin"
                         v-model="password"
@@ -27,28 +40,31 @@
                     <button
                         v-if="password.length > 0"
                         @click="isView = !isView"
-                        class="password-icon flex justify-center items-center absolute right-[0.6rem] top-1/2 -translate-y-1/2
-                            text-[1.1rem] border-0 rounded-md bg-control text-foreground cursor-pointer transition-colors
-                            duration-300 hover:bg-divider size-8"
+                        class="password-icon absolute top-1/2 right-[0.6rem] flex size-8
+                            -translate-y-1/2 cursor-pointer items-center justify-center rounded-md
+                            border-0 bg-control text-[1.1rem] text-foreground transition-colors
+                            duration-300 hover:bg-divider"
                     >
                         <Icon :name="isView ? 'lucide:eye' : 'lucide:eye-closed'" />
                     </button>
                 </div>
             </div>
-
-            <div class="login-actions flex flex-row gap-3">
+            <div class="login-actions flex gap-3">
                 <button
                     @click="handleLogin"
-                    class="login-btn flex-1 p-2.5 text-[1.1rem] bg-highlight rounded-md border border-highlight text-on-primary
-                        cursor-pointer transition-colors duration-300 hover:border-foreground"
+                    class="login-btn flex-1 cursor-pointer rounded-md border border-highlight
+                        bg-highlight p-2.5 text-[1.1rem] text-on-primary transition-colors
+                        duration-300 hover:border-foreground"
                 >
                     <Icon name="lucide:lock" />
-                    {{ $msg("Login") }}
+                    {{ $msg('Login') }}
                 </button>
-
-                <button class="auth-btn flex justify-center items-center bg-control text-foreground rounded-md border
-                    border-control-border text-2xl leading-[inherit] shrink-0 cursor-pointer transition-colors
-                    duration-300 hover:border-highlight size-[2.8rem]">
+                <button
+                    class="auth-btn flex size-[2.8rem] shrink-0 cursor-pointer items-center
+                        justify-center rounded-md border border-control-border bg-control text-2xl
+                        leading-[inherit] text-foreground transition-colors duration-300
+                        hover:border-highlight"
+                >
                     <Icon name="lucide:fingerprint" />
                 </button>
             </div>
@@ -74,7 +90,10 @@ const handleLogin = async () => {
     })
 
     if (!result.success) {
-        openToast(localize(result.error.issues[0]?.message || localize("Geçersiz bilgiler.")), 'error')
+        openToast(
+            localize(result.error.issues[0]?.message || localize('Geçersiz bilgiler.')),
+            'error'
+        )
 
         return
     }
@@ -92,11 +111,11 @@ const handleLogin = async () => {
 
         currentUser.value = user
 
-        openToast(localize("Logged in successfully"), 'success')
+        openToast(localize('Logged in successfully'), 'success')
 
         await navigateTo('/home')
     } catch (e: any) {
-        openToast(resolveApiError(e, localize("Login failed")), 'error')
+        openToast(resolveApiError(e, localize('Login failed')), 'error')
     }
 }
 </script>

@@ -1,7 +1,7 @@
 import { throwError } from '~~/server/utils/error'
-import { getSharedTarget } from '../../../utils/sharedTarget'
-import { getFolderContents } from '../../../utils/folderContents'
-import { enforceRateLimit } from '../../../utils/rateLimit'
+import { getSharedTarget } from '~~/server/utils/sharedTarget'
+import { getFolderContents } from '~~/server/utils/folderContents'
+import { enforceRateLimit } from '~~/server/utils/rateLimit'
 
 export default defineEventHandler(async event => {
     const target = await getSharedTarget(event)
@@ -13,5 +13,9 @@ export default defineEventHandler(async event => {
 
     const contents = await getFolderContents(target.share.user_id, target.id)
 
-    return { id: target.id, name: target.item.name, ...contents }
+    return {
+        id: target.id,
+        name: target.item.name,
+        ...contents
+    }
 })

@@ -7,22 +7,36 @@ const settingsSchema = z
     .object({
         passwordAction: z.enum(['keep', 'set', 'remove']).optional(),
         password: z.string().min(4).max(128).optional(),
-        expiresAt: z.iso.datetime({ offset: true }).nullable().optional(),
+        expiresAt: z.iso
+            .datetime({
+                offset: true
+            })
+            .nullable()
+            .optional(),
         maxDownloads: z.number().int().min(1).max(1000000).nullable().optional()
     })
     .superRefine((value, ctx) => {
-        if (value.passwordAction === 'set' && !value.password)
-            ctx.addIssue({ code: 'custom', message: 'Enter a password of 4–128 characters.' })
+        if (value.passwordAction === 'set' && !value.password) {
+            ctx.addIssue({
+                code: 'custom',
+                message: 'Enter a password of 4–128 characters.'
+            })
+        }
 
-        if (value.password && value.passwordAction !== 'set')
-            ctx.addIssue({ code: 'custom', message: 'Invalid password action.' })
+        if (value.password && value.passwordAction !== 'set') {
+            ctx.addIssue({
+                code: 'custom',
+                message: 'Invalid password action.'
+            })
+        }
     })
 
 export async function parseShareSettings(body: unknown, currentExpiration?: Date | null) {
     const parsed = settingsSchema.safeParse(body)
 
-    if (!parsed.success)
+    if (!parsed.success) {
         throwError(400, parsed.error.issues[0]?.message || 'Invalid share settings.')
+    }
 
     const value = parsed.data
 
@@ -33,7 +47,9 @@ export async function parseShareSettings(body: unknown, currentExpiration?: Date
         max_downloads?: number | null
     } = {}
 
-    if (value.maxDownloads !== undefined) data.max_downloads = value.maxDownloads
+    if (value.maxDownloads !== undefined) {
+        data.max_downloads = value.maxDownloads
+    }
 
     if (value.expiresAt !== undefined) {
         const expires = value.expiresAt === null ? null : new Date(value.expiresAt)
@@ -49,16 +65,20 @@ export async function parseShareSettings(body: unknown, currentExpiration?: Date
         data.expires_at = expires
     }
 
-    if (value.passwordAction === 'set') {
-        data.password_hash = await argon2.hash(value.password!, {
+    if (value.passwordAction === 'set' && value.password) {
+        data.password_hash = await argon2.hash(value.password, {
             type: argon2.argon2id,
             memoryCost: 65536,
             timeCost: 3,
             parallelism: 1
         })
-    } else if (value.passwordAction === 'remove') data.password_hash = null
+    } else if (value.passwordAction === 'remove') {
+        data.password_hash = null
+    }
 
-    if (Object.keys(data).length) data.access_version = randomUUID()
+    if (Object.keys(data).length) {
+        data.access_version = randomUUID()
+    }
 
     return data
 }

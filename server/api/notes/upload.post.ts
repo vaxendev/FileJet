@@ -122,30 +122,35 @@ export default defineEventHandler(async event => {
             await reserveStorage(
                 tx,
                 session.userId,
-                notes.reduce((total, note) => total + note.size, 0n)
+                notes.reduce((total, note) => {
+                    return total + note.size
+                }, 0n)
             )
 
             for (const note of notes) {
-                if (
-                    await tx.notes.findFirst({
-                        where: {
-                            user_id: session.userId,
-                            folder_id: null,
-                            title: note.title
-                        }
-                    })
-                )
+                const duplicateNote = await tx.notes.findFirst({
+                    where: {
+                        user_id: session.userId,
+                        folder_id: null,
+                        title: note.title
+                    }
+                })
+
+                if (duplicateNote) {
                     throwError(409, `A note named "${note.title}" already exists.`)
+                }
             }
 
             const created = await tx.notes.createManyAndReturn({
                 data: notes
             })
 
-            return created.map(note => ({
-                ...note,
-                size: note.size.toString()
-            }))
+            return created.map(note => {
+                return {
+                    ...note,
+                    size: note.size.toString()
+                }
+            })
         })
 
         return {
@@ -153,7 +158,9 @@ export default defineEventHandler(async event => {
             notes: uploadedNotes
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'Failed to upload note.')
     }

@@ -9,4 +9,7 @@ export interface QuarantineEntry extends FileScanState {
     deleteUrl: string
     deleteLabel: string
 }
-export interface QuarantinePage { items: QuarantineEntry[]; nextCursor: string | null }
+export interface QuarantinePage {
+    items: QuarantineEntry[]
+    nextCursor: string | null
+}

@@ -1,96 +1,119 @@
 <template>
     <section
-        class="share-box-card w-full p-4 bg-surface border border-divider rounded-3xl embedded:p-0
-            embedded:border-0 embedded:bg-transparent"
+        class="share-box-card w-full rounded-3xl border border-divider bg-surface p-4 embedded:border-0
+            embedded:bg-transparent embedded:p-0"
         :class="{ embedded }"
     >
         <div
             v-if="!embedded"
-            class="share-title flex items-center gap-2 mb-3 text-foreground text-[0.9rem] font-semibold"
+            class="share-title mb-3 flex items-center gap-2 text-[0.9rem] font-semibold text-foreground"
         >
-            <Icon name="solar:link-bold" /> {{ $msg("Share") }}
+            <Icon name="solar:link-bold" />
+            {{ $msg('Share') }}
         </div>
         <p
             v-if="isLoading"
-            class="share-description block mt-0 mr-0 mb-3 ml-0 text-muted text-xs leading-normal"
+            class="share-description m-0 mb-3 block text-xs leading-normal text-muted"
         >
-            {{ $msg("Loading share settings...") }}
+            {{ $msg('Loading share settings...') }}
         </p>
         <div v-else>
             <div
                 v-if="state.url"
-                class="share-link flex gap-2 mb-2"
+                class="share-link mb-2 flex gap-2"
             >
-                <input class="flex-1 min-w-0 w-full h-10 py-0 px-3 text-content bg-input border border-control-border rounded-md
-                    text-sm outline-none focus:border-accent disabled:opacity-60 disabled:cursor-not-allowed
-                    leading-[inherit]"
+                <input
+                    class="h-10 w-full min-w-0 flex-1 rounded-md border border-control-border bg-input
+                        px-3 py-0 text-sm leading-[inherit] text-content outline-none
+                        focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
                     :value="state.url"
                     type="text"
                     readonly
                 />
                 <button
                     type="button"
-                    class="copy-btn min-h-10 p-0 inline-flex items-center justify-center gap-2 rounded-md text-sm font-medium
-                        leading-normal cursor-pointer w-10 shrink-0 bg-raised text-content border border-control-border
-                        hover:bg-raised hover:text-foreground disabled:opacity-60 disabled:cursor-not-allowed
-                        focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
-                    :title='$msg("Copy link")'
-                    :aria-label='$msg("Copy share link")'
+                    class="copy-btn inline-flex min-h-10 w-10 shrink-0 cursor-pointer items-center
+                        justify-center gap-2 rounded-md border border-control-border bg-raised p-0
+                        text-sm leading-normal font-medium text-content hover:bg-raised
+                        hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2
+                        focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+                    :title="$msg('Copy link')"
+                    :aria-label="$msg('Copy share link')"
                     @click="copyShareLink"
                 >
                     <Icon :name="copied ? 'solar:check-circle-bold' : 'solar:copy-bold'" />
                 </button>
                 <button
                     type="button"
-                    class="min-h-10 shrink-0 inline-flex items-center justify-center gap-2 rounded-md border border-control-border
-                        bg-raised px-3 text-sm font-medium text-content cursor-pointer hover:text-foreground
-                        disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-2
-                        focus-visible:outline-accent focus-visible:outline-offset-2"
+                    class="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center
+                        gap-2 rounded-md border border-control-border bg-raised px-3 text-sm
+                        font-medium text-content hover:text-foreground focus-visible:outline-2
+                        focus-visible:outline-offset-2 focus-visible:outline-accent
+                        disabled:cursor-not-allowed disabled:opacity-60"
                     :disabled="busy || shareExpired || state.isLimitReached"
                     :aria-expanded="showQrCode && !busy && !shareExpired && !state.isLimitReached"
                     :aria-controls="qrPanelId"
                     @click="showQrCode = !showQrCode"
                 >
-                    <Icon name="solar:qr-code-linear" /> {{ $msg("QR code") }}
+                    <Icon name="solar:qr-code-linear" />
+                    {{ $msg('QR code') }}
                 </button>
             </div>
-            <p class="share-description block mt-0 mr-0 mb-3 ml-0 text-muted text-xs leading-normal">
+            <p
+                class="share-description m-0 mb-3 block text-xs leading-normal text-muted"
+            >
                 {{
-                    state.url
-                        ? state.isLimitReached
-                            ? $msg('Download limit reached. Increase or remove the limit to reopen this link.')
-                            : shareExpired
-                            ? $msg('This link has expired.')
-                            : $msg('Share this link to give access to this item.')
-                        : $msg('Create a share link for this item.')
+                    shareDescription
                 }}
             </p>
-
-            <div v-if="showQrCode && state.url && !busy && !shareExpired && !state.isLimitReached" :id="qrPanelId" class="mb-4">
-                <LazyShareQrCode :url="state.url" :item-type="itemType" :has-password="state.hasPassword" />
+            <div
+                v-if="showQrCode && state.url && !busy && !shareExpired && !state.isLimitReached"
+                :id="qrPanelId"
+                class="mb-4"
+            >
+                <LazyShareQrCode
+                    :url="state.url"
+                    :item-type="itemType"
+                    :has-password="state.hasPassword"
+                />
             </div>
-
             <form
                 class="share-settings flex flex-col gap-3"
                 @submit.prevent="saveSettings"
             >
-                <label class="password-toggle text-content text-sm leading-normal flex items-center gap-2 cursor-pointer">
-                    <input class="accent-primary m-0 rounded-sm disabled:opacity-60 disabled:cursor-not-allowed size-4"
+                <label
+                    class="password-toggle flex cursor-pointer items-center gap-2 text-sm leading-normal
+                        text-content"
+                >
+                    <input
+                        class="m-0 size-4 rounded-sm accent-primary disabled:cursor-not-allowed
+                            disabled:opacity-60"
                         v-model="passwordEnabled"
                         type="checkbox"
                         :disabled="busy"
                     />
-                    <span>{{ $msg("Password protection") }}</span>
+                    <span>
+                        {{ $msg('Password protection') }}
+                    </span>
                 </label>
                 <div
                     v-if="passwordEnabled"
                     class="setting-field flex flex-col gap-2"
                 >
-                    <label class="text-content text-sm leading-normal" :for="`share-password-${itemId}`">{{
-                        state.hasPassword ? $msg('Change password') : $msg('Link password')
-                    }}</label>
-                    <input class="w-full min-w-0 h-10 py-0 px-3 text-content bg-input border border-control-border rounded-md text-sm
-                        outline-none focus:border-accent disabled:opacity-60 disabled:cursor-not-allowed leading-[inherit]"
+                    <label
+                        class="text-sm leading-normal text-content"
+                        :for="`share-password-${itemId}`"
+                    >
+                        {{
+                            state.hasPassword
+                                ? $msg('Change password')
+                                : $msg('Link password')
+                        }}
+                    </label>
+                    <input
+                        class="h-10 w-full min-w-0 rounded-md border border-control-border bg-input px-3
+                            py-0 text-sm leading-[inherit] text-content outline-none
+                            focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
                         :id="`share-password-${itemId}`"
                         v-model="password"
                         type="password"
@@ -105,26 +128,45 @@
                                 : $msg('At least 4 characters')
                         "
                     />
-                    <span class="setting-help block m-0 text-muted text-xs leading-normal"
-                        >{{ $msg("The password is verified when opening the link.") }}</span
-                    >
+                    <span class="setting-help m-0 block text-xs leading-normal text-muted">
+                        {{ $msg('The password is verified when opening the link.') }}
+                    </span>
                 </div>
                 <div class="setting-field flex flex-col gap-2">
-                    <label class="text-content text-sm leading-normal" :for="`share-expiration-${itemId}`">{{ $msg("Link expiration") }}</label>
-                    <select class="w-full min-w-0 h-10 py-0 px-3 text-content bg-input border border-control-border rounded-md text-sm
-                        outline-none focus:border-accent disabled:opacity-60 disabled:cursor-not-allowed leading-[inherit]"
+                    <label
+                        class="text-sm leading-normal text-content"
+                        :for="`share-expiration-${itemId}`"
+                    >
+                        {{ $msg('Link expiration') }}
+                    </label>
+                    <select
+                        class="h-10 w-full min-w-0 rounded-md border border-control-border bg-input px-3
+                            py-0 text-sm leading-[inherit] text-content outline-none
+                            focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
                         :id="`share-expiration-${itemId}`"
                         v-model="expiration"
                         :disabled="busy"
                     >
-                        <option value="never">{{ $msg("Never") }}</option>
-                        <option value="1">{{ $msg("1 day") }}</option>
-                        <option value="7">{{ $msg("7 days") }}</option>
-                        <option value="30">{{ $msg("30 days") }}</option>
-                        <option value="custom">{{ $msg("Custom expiration date") }}</option>
+                        <option value="never">
+                            {{ $msg('Never') }}
+                        </option>
+                        <option value="1">
+                            {{ $msg('1 day') }}
+                        </option>
+                        <option value="7">
+                            {{ $msg('7 days') }}
+                        </option>
+                        <option value="30">
+                            {{ $msg('30 days') }}
+                        </option>
+                        <option value="custom">
+                            {{ $msg('Custom expiration date') }}
+                        </option>
                     </select>
-                    <input class="w-full min-w-0 h-10 py-0 px-3 text-content bg-input border border-control-border rounded-md text-sm
-                        outline-none focus:border-accent disabled:opacity-60 disabled:cursor-not-allowed leading-[inherit]"
+                    <input
+                        class="h-10 w-full min-w-0 rounded-md border border-control-border bg-input px-3
+                            py-0 text-sm leading-[inherit] text-content outline-none
+                            focus:border-accent disabled:cursor-not-allowed disabled:opacity-60"
                         v-if="expiration === 'custom'"
                         v-model="customExpiration"
                         type="datetime-local"
@@ -133,54 +175,96 @@
                     />
                 </div>
                 <div class="setting-field flex flex-col gap-2">
-                    <label class="text-content text-sm" :for="`share-limit-${itemId}`">{{ $msg("Download limit") }}</label>
-                    <input :id="`share-limit-${itemId}`" v-model="maxDownloads" type="number" min="1" max="1000000" step="1"
-                        :placeholder='$msg("Unlimited")' :disabled="busy"
-                        class="w-full min-w-0 h-10 px-3 text-content bg-input border border-control-border rounded-md text-sm outline-none focus:border-accent disabled:opacity-60" />
+                    <label
+                        class="text-sm text-content"
+                        :for="`share-limit-${itemId}`"
+                    >
+                        {{ $msg('Download limit') }}
+                    </label>
+                    <input
+                        :id="`share-limit-${itemId}`"
+                        v-model="maxDownloads"
+                        type="number"
+                        min="1"
+                        max="1000000"
+                        step="1"
+                        :placeholder="$msg('Unlimited')"
+                        :disabled="busy"
+                        class="h-10 w-full min-w-0 rounded-md border border-control-border bg-input px-3
+                            text-sm text-content outline-none focus:border-accent disabled:opacity-60"
+                    />
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" :disabled="busy" class="text-xs text-accent cursor-pointer disabled:opacity-60" @click="maxDownloads = 1">{{ $msg("One download") }}</button>
-                        <button type="button" :disabled="busy" class="text-xs text-accent cursor-pointer disabled:opacity-60" @click="maxDownloads = ''">{{ $msg("Unlimited") }}</button>
+                        <button
+                            type="button"
+                            :disabled="busy"
+                            class="cursor-pointer text-xs text-accent disabled:opacity-60"
+                            @click="maxDownloads = 1"
+                        >
+                            {{ $msg('One download') }}
+                        </button>
+                        <button
+                            type="button"
+                            :disabled="busy"
+                            class="cursor-pointer text-xs text-accent disabled:opacity-60"
+                            @click="maxDownloads = ''"
+                        >
+                            {{ $msg('Unlimited') }}
+                        </button>
                     </div>
-                    <p class="text-xs text-muted leading-relaxed">{{ state.downloadCount ?? 0 }} {{ $msg("downloads started") }}{{ state.maxDownloads != null ? $msg('/ {p0} allowed', { p0: state.maxDownloads }) : '' }}.
-                        Leave blank for unlimited downloads. Previews do not count. Each download start counts, including retries and downloads by you.
-                        A folder ZIP counts once; downloading a child separately counts once. The link closes when the limit is reached.</p>
+                    <p class="text-xs leading-relaxed text-muted">
+                        {{ state.downloadCount ?? 0 }} {{ $msg('downloads started') }}{{
+                            state.maxDownloads != null
+                                ? $msg('/ {p0} allowed', { p0: state.maxDownloads })
+                                : ''
+                        }}. Leave blank for unlimited downloads. Previews do not count. Each download start counts, including retries and downloads by you. A folder ZIP counts once; downloading a child separately counts once. The link closes when the limit is reached.
+                    </p>
                 </div>
                 <p
                     v-if="errorMessage"
-                    class="share-error text-danger m-0 text-[0.8125rem] leading-normal"
+                    class="share-error m-0 text-[0.8125rem] leading-normal text-danger"
                 >
                     {{ $msg(errorMessage || '') }}
                 </p>
                 <p
                     v-if="savedMessage"
-                    class="share-description block mt-0 mr-0 mb-3 ml-0 text-muted text-xs leading-normal"
+                    class="share-description m-0 mb-3 block text-xs leading-normal text-muted"
                 >
                     {{ savedMessage }}
                 </p>
-                <div class="share-actions flex items-center flex-wrap gap-2">
+                <div class="share-actions flex flex-wrap items-center gap-2">
                     <button
                         type="submit"
                         class="create-share-btn"
                         :disabled="busy"
                     >
                         <Icon name="solar:link-circle-bold" />
-                        {{ isSaving ? $msg('Saving...') : state.url ? $msg('Save settings') : $msg('Create Link') }}
+                        {{
+                            saveButtonLabel
+                        }}
                     </button>
                     <button
                         v-if="state.url && allowRemove"
                         type="button"
-                        class="remove-share-btn min-h-10 py-2 px-3 inline-flex items-center justify-center gap-2 rounded-md text-sm
-                            font-medium leading-normal cursor-pointer bg-transparent text-danger border border-danger-border
-                            hover:enabled:bg-danger-surface disabled:opacity-60 disabled:cursor-not-allowed
-                            focus-visible:outline-2 focus-visible:outline-accent focus-visible:outline-offset-2"
+                        class="remove-share-btn inline-flex min-h-10 cursor-pointer items-center
+                            justify-center gap-2 rounded-md border border-danger-border
+                            bg-transparent px-3 py-2 text-sm leading-normal font-medium text-danger
+                            focus-visible:outline-2 focus-visible:outline-offset-2
+                            focus-visible:outline-accent hover:enabled:bg-danger-surface
+                            disabled:cursor-not-allowed disabled:opacity-60"
                         :disabled="busy"
                         @click="removeShareLink"
                     >
-                        <Icon name="solar:trash-bin-trash-linear" /> {{ $msg("Remove Link") }}
+                        <Icon name="solar:trash-bin-trash-linear" />
+                        {{ $msg('Remove Link') }}
                     </button>
                 </div>
             </form>
-            <ShareStatistics v-if="state.url" :key="state.url" :item-id="itemId" :item-type="itemType" />
+            <ShareStatistics
+                v-if="state.url"
+                :key="state.url"
+                :item-id="itemId"
+                :item-type="itemType"
+            />
         </div>
         <button
             v-if="errorMessage && isLoading === false && loadFailed"
@@ -188,7 +272,7 @@
             class="create-share-btn"
             @click="loadShareLink"
         >
-            {{ $msg("Try again") }}
+            {{ $msg('Try again') }}
         </button>
     </section>
 </template>
@@ -204,10 +288,16 @@ const props = withDefaults(
         embedded?: boolean
         allowRemove?: boolean
     }>(),
-    { embedded: false, allowRemove: true }
+    {
+        embedded: false,
+        allowRemove: true
+    }
 )
 
-const emit = defineEmits<{ changed: [state: ShareState]; 'saving-change': [saving: boolean] }>()
+const emit = defineEmits<{
+    changed: [state: ShareState]
+    'saving-change': [saving: boolean]
+}>()
 const { openToast } = useToast()
 const state = ref<ShareState>(emptyShareState())
 const passwordEnabled = ref(false)
@@ -225,12 +315,19 @@ const errorMessage = ref('')
 const savedMessage = ref('')
 const loadFailed = ref(false)
 
-const busy = computed(() => isLoading.value || isSaving.value || loadFailed.value)
-const shareExpired = computed(() => state.value.isExpired || Boolean(
-    state.value.expiresAt && new Date(state.value.expiresAt).getTime() <= now.value
-))
+const busy = computed(() => {
+    return isLoading.value || isSaving.value || loadFailed.value
+})
+const shareExpired = computed(() => {
+    return (
+        state.value.isExpired ||
+        Boolean(state.value.expiresAt && new Date(state.value.expiresAt).getTime() <= now.value)
+    )
+})
 
-watch(isSaving, value => emit('saving-change', value))
+watch(isSaving, value => {
+    return emit('saving-change', value)
+})
 
 let requestId = 0
 let copyTimer: ReturnType<typeof setTimeout> | undefined
@@ -243,16 +340,22 @@ const localDate = (iso: string) => {
 }
 
 const applyState = (value: ShareState) => {
-    if (value.url !== state.value.url) showQrCode.value = false
+    if (value.url !== state.value.url) {
+        showQrCode.value = false
+    }
     now.value = Date.now()
-    state.value = { ...value }
+    state.value = {
+        ...value
+    }
     passwordEnabled.value = value.hasPassword
     password.value = ''
     maxDownloads.value = value.maxDownloads ?? ''
     expiration.value = value.expiresAt ? 'custom' : 'never'
     customExpiration.value = value.expiresAt ? localDate(value.expiresAt) : ''
     copied.value = false
-    emit('changed', { ...value })
+    emit('changed', {
+        ...value
+    })
 }
 
 const loadShareLink = async () => {
@@ -263,66 +366,95 @@ const loadShareLink = async () => {
 
     try {
         const value = await $fetch<ShareState>('/api/shared', {
-            query: { itemId: props.itemId, itemType: props.itemType }
+            query: {
+                itemId: props.itemId,
+                itemType: props.itemType
+            }
         })
 
-        if (id === requestId) applyState(value)
+        if (id === requestId) {
+            applyState(value)
+        }
     } catch (err: any) {
         if (id === requestId) {
-            errorMessage.value = resolveApiError(err, localize("Could not load share settings."))
+            errorMessage.value = resolveApiError(err, localize('Could not load share settings.'))
             loadFailed.value = true
         }
     } finally {
-        if (id === requestId) isLoading.value = false
+        if (id === requestId) {
+            isLoading.value = false
+        }
     }
 }
 
 const settingsPayload = () => {
-    const passwordAction = passwordEnabled.value ? (password.value ? 'set' : 'keep') : 'remove'
+    let passwordAction
+    if (passwordEnabled.value) {
+        if (password.value) {
+            passwordAction = 'set'
+        } else {
+            passwordAction = 'keep'
+        }
+    } else {
+        passwordAction = 'remove'
+    }
 
-    if (passwordEnabled.value && !state.value.hasPassword && !password.value)
-        throw new Error(localize("Enter a password with at least 4 characters."))
+    if (passwordEnabled.value && !state.value.hasPassword && !password.value) {
+        throw new Error(localize('Enter a password with at least 4 characters.'))
+    }
 
     if (
         passwordEnabled.value &&
         password.value &&
         (password.value.length < 4 || password.value.length > 128)
-    )
-        throw new Error(localize("Password must contain 4–128 characters."))
+    ) {
+        throw new Error(localize('Password must contain 4–128 characters.'))
+    }
 
     let expiresAt: string | null = null
 
     if (expiration.value === 'custom') {
-        if (!customExpiration.value) throw new Error(localize("Select an expiration date."))
+        if (!customExpiration.value) {
+            throw new Error(localize('Select an expiration date.'))
+        }
 
         expiresAt =
             state.value.expiresAt && localDate(state.value.expiresAt) === customExpiration.value
                 ? state.value.expiresAt
                 : new Date(customExpiration.value).toISOString()
-    } else if (expiration.value !== 'never')
+    } else if (expiration.value !== 'never') {
         expiresAt = new Date(Date.now() + Number(expiration.value) * 86400000).toISOString()
+    }
 
     if (
         expiresAt &&
         expiresAt !== state.value.expiresAt &&
         new Date(expiresAt).getTime() <= Date.now()
-    )
-        throw new Error(localize("Expiration must be in the future."))
+    ) {
+        throw new Error(localize('Expiration must be in the future.'))
+    }
 
     const limit = maxDownloads.value === '' ? null : Number(maxDownloads.value)
-    if (limit !== null && (!Number.isSafeInteger(limit) || limit < 1 || limit > 1000000))
-        throw new Error(localize("Download limit must be between 1 and 1,000,000."))
+    if (limit !== null && (!Number.isSafeInteger(limit) || limit < 1 || limit > 1000000)) {
+        throw new Error(localize('Download limit must be between 1 and 1,000,000.'))
+    }
 
     return {
         maxDownloads: limit,
         passwordAction,
-        ...(passwordAction === 'set' ? { password: password.value } : {}),
+        ...(passwordAction === 'set'
+            ? {
+                  password: password.value
+              }
+            : {}),
         expiresAt
     }
 }
 
 const saveSettings = async () => {
-    if (busy.value) return
+    if (busy.value) {
+        return
+    }
 
     errorMessage.value = ''
     savedMessage.value = ''
@@ -343,29 +475,50 @@ const saveSettings = async () => {
         const value = state.value.url
             ? await $fetch<ShareState>(
                   `/api/shared/items/${props.itemType}/${encodeURIComponent(props.itemId)}`,
-                  { method: 'PATCH', body: settings }
+                  {
+                      method: 'PATCH',
+                      body: settings
+                  }
               )
             : await $fetch<ShareState>('/api/shared', {
                   method: 'POST',
-                  body: { itemId: props.itemId, itemType: props.itemType, ...settings }
+                  body: {
+                      itemId: props.itemId,
+                      itemType: props.itemType,
+                      ...settings
+                  }
               })
 
-        if (id !== requestId) return
+        if (id !== requestId) {
+            return
+        }
 
         applyState(value)
-        savedMessage.value = localize("Share settings saved.")
-        openToast(savedMessage.value, 'success', { notification: { get title() { return localize("Sharing updated") }, category: 'sharing', href: '/shared' } })
+        savedMessage.value = localize('Share settings saved.')
+        openToast(savedMessage.value, 'success', {
+            notification: {
+                get title() {
+                    return localize('Sharing updated')
+                },
+                category: 'sharing',
+                href: '/shared'
+            }
+        })
     } catch (err: any) {
-        if (id === requestId)
-            errorMessage.value =
-                resolveApiError(err, localize("Could not save share settings."))
+        if (id === requestId) {
+            errorMessage.value = resolveApiError(err, localize('Could not save share settings.'))
+        }
     } finally {
-        if (id === requestId) isSaving.value = false
+        if (id === requestId) {
+            isSaving.value = false
+        }
     }
 }
 
 const removeShareLink = async () => {
-    if (busy.value) return
+    if (busy.value) {
+        return
+    }
 
     const id = ++requestId
     isSaving.value = true
@@ -377,20 +530,35 @@ const removeShareLink = async () => {
             method: 'DELETE'
         })
 
-        if (id !== requestId) return
+        if (id !== requestId) {
+            return
+        }
 
         applyState(emptyShareState())
-        openToast(localize("Share link removed successfully."), 'success', { notification: { get title() { return localize("Share link removed") }, category: 'sharing', href: '/shared' } })
+        openToast(localize('Share link removed successfully.'), 'success', {
+            notification: {
+                get title() {
+                    return localize('Share link removed')
+                },
+                category: 'sharing',
+                href: '/shared'
+            }
+        })
     } catch (err: any) {
-        if (id === requestId)
-            errorMessage.value = resolveApiError(err, localize("Could not remove share link."))
+        if (id === requestId) {
+            errorMessage.value = resolveApiError(err, localize('Could not remove share link.'))
+        }
     } finally {
-        if (id === requestId) isSaving.value = false
+        if (id === requestId) {
+            isSaving.value = false
+        }
     }
 }
 
 const copyShareLink = async () => {
-    if (!state.value.url) return
+    if (!state.value.url) {
+        return
+    }
 
     try {
         await navigator.clipboard.writeText(state.value.url)
@@ -399,14 +567,16 @@ const copyShareLink = async () => {
         copyTimer = setTimeout(() => {
             copied.value = false
         }, 1500)
-        openToast(localize("Share link copied."), 'success')
+        openToast(localize('Share link copied.'), 'success')
     } catch {
-        openToast(localize("Could not copy share link."), 'error')
+        openToast(localize('Could not copy share link.'), 'error')
     }
 }
 
 watch(
-    () => [props.itemId, props.itemType],
+    () => {
+        return [props.itemId, props.itemType]
+    },
     () => {
         requestId++
         isSaving.value = false
@@ -416,20 +586,52 @@ watch(
         state.value = emptyShareState()
         isLoading.value = false
 
-        if (props.initialState !== undefined) applyState(props.initialState)
-        else loadShareLink()
+        if (props.initialState !== undefined) {
+            applyState(props.initialState)
+        } else {
+            loadShareLink()
+        }
     },
-    { immediate: true }
+    {
+        immediate: true
+    }
 )
 
 onMounted(() => {
-    expirationTimer = setInterval(() => { now.value = Date.now() }, 1000)
+    expirationTimer = setInterval(() => {
+        now.value = Date.now()
+    }, 1000)
 })
 
 onBeforeUnmount(() => {
     requestId++
     clearTimeout(copyTimer)
     clearInterval(expirationTimer)
+})
+
+const shareDescription = computed(() => {
+    if (state.value.url) {
+        if (state.value.isLimitReached) {
+            return localize(
+                'Download limit reached. Increase or remove the limit to reopen this link.'
+            )
+        }
+        if (shareExpired.value) {
+            return localize('This link has expired.')
+        }
+        return localize('Share this link to give access to this item.')
+    }
+    return localize('Create a share link for this item.')
+})
+
+const saveButtonLabel = computed(() => {
+    if (isSaving.value) {
+        return localize('Saving...')
+    }
+    if (state.value.url) {
+        return localize('Save settings')
+    }
+    return localize('Create Link')
 })
 </script>
 
@@ -438,10 +640,10 @@ onBeforeUnmount(() => {
 
 @layer components {
     .create-share-btn {
-        @apply min-h-10 py-2 px-3 inline-flex items-center justify-center gap-2;
-        @apply rounded-md text-sm font-medium leading-normal cursor-pointer bg-primary text-on-primary;
+        @apply inline-flex min-h-10 items-center justify-center gap-2 px-3 py-2;
+        @apply cursor-pointer rounded-md bg-primary text-sm leading-normal font-medium text-on-primary;
         @apply border border-primary hover:enabled:bg-primary/85 disabled:opacity-60;
-        @apply disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-accent;
+        @apply focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed;
         @apply focus-visible:outline-offset-2;
     }
 }

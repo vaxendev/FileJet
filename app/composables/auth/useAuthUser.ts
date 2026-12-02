@@ -8,9 +8,13 @@ export type AuthUser = {
 }
 
 export const useAuthUser = () => {
-    return useState<AuthUser | null>('authUser', () => null)
+    return useState<AuthUser | null>('authUser', () => {
+        return null
+    })
 }
 
 export const useAuthLoaded = () => {
-    return useState<boolean>('authLoaded', () => false)
+    return useState<boolean>('authLoaded', () => {
+        return false
+    })
 }

@@ -27,27 +27,54 @@ export async function getSharedTarget(event: H3Event) {
         }
     }
 
-    const where = { id, user_id: share.user_id, hidden: false }
+    const where = {
+        id,
+        user_id: share.user_id,
+        hidden: false
+    }
 
-    const item =
-        type === 'file'
-            ? await prisma.files.findFirst({ where })
-            : type === 'note'
-              ? await prisma.notes.findFirst({ where })
-              : type === 'folder'
-                ? await prisma.folders.findFirst({ where })
-                : null
+    let item
+    if (type === 'file') {
+        item = await prisma.files.findFirst({
+            where
+        })
+    } else if (type === 'note') {
+        item = await prisma.notes.findFirst({
+            where
+        })
+    } else if (type === 'folder') {
+        item = await prisma.folders.findFirst({
+            where
+        })
+    } else {
+        item = null
+    }
 
-    if (!item) throwError(404, 'Shared item not found.')
+    if (!item) {
+        throwError(404, 'Shared item not found.')
+    }
 
     if (share.item_type === 'folder') {
-        const folderId = type === 'folder' ? item.id : 'folder_id' in item ? item.folder_id : null
+        let folderId
+        if (type === 'folder') {
+            folderId = item.id
+        } else if ('folder_id' in item) {
+            folderId = item.folder_id
+        } else {
+            folderId = null
+        }
 
-        if (!folderId)
+        if (!folderId) {
             throwError(404, 'Item not found in this shared folder.')
+        }
 
         await requireFolderWithin(share.user_id, share.item_id, folderId)
     }
 
-    return { share, id, type, item }
+    return {
+        share,
+        id,
+        type,
+        item
+    }
 }

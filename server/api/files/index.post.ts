@@ -1,10 +1,10 @@
 import { scanUploadParts } from '~~/server/utils/fileSecurity'
-﻿import { prisma } from '~~/server/utils/prisma'
+import { prisma } from '~~/server/utils/prisma'
 import { getAuthSession } from '~~/server/utils/auth'
 import { throwError } from '~~/server/utils/error'
 import { getFileParts, getTotalUploadSize, saveFileToStorage } from '~~/server/utils/files'
 import { reserveStorage } from '~~/server/utils/storage'
-import { getUploadFolder } from '../../utils/uploadFolder'
+import { getUploadFolder } from '~~/server/utils/uploadFolder'
 import { resolve, sep } from 'node:path'
 import { unlink } from 'node:fs/promises'
 
@@ -68,7 +68,11 @@ export default defineEventHandler(async event => {
             throwError(401, 'Invalid session.')
         }
 
-        if ((user.storage_used ?? 0n) + totalSize > (user.storage_limit ?? 0n)) {
+        const storageUsed = user.storage_used ?? 0n
+        const storageLimit = user.storage_limit ?? 0n
+        const requiredStorage = storageUsed + totalSize
+
+        if (requiredStorage > storageLimit) {
             throwError(400, 'Not enough storage space.')
         }
 
@@ -106,7 +110,13 @@ export default defineEventHandler(async event => {
                         throwError(409, `A file named "${part.filename}" already exists.`)
                     }
 
-                    const { storageKey } = await saveFileToStorage(session.userId, part, undefined, tx, scanProofs.get(part))
+                    const { storageKey } = await saveFileToStorage(
+                        session.userId,
+                        part,
+                        undefined,
+                        tx,
+                        scanProofs.get(part)
+                    )
 
                     savedKeys.push(storageKey)
 

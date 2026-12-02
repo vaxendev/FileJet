@@ -6,27 +6,43 @@ type Confirmation = {
     variant?: 'danger' | 'neutral'
 }
 
-const pendingConfirmations = new WeakMap<object, {
-    promise: Promise<boolean>
-    resolve: (confirmed: boolean) => void
-}>()
+const pendingConfirmations = new WeakMap<
+    object,
+    {
+        promise: Promise<boolean>
+        resolve: (confirmed: boolean) => void
+    }
+>()
 
 export const useConfirm = () => {
     const app = useNuxtApp()
-    const confirmation = useState<Confirmation | null>('confirmation', () => null)
+    const confirmation = useState<Confirmation | null>('confirmation', () => {
+        return null
+    })
 
     const confirm = (options: Confirmation): Promise<boolean> => {
-        if (!import.meta.client) return Promise.resolve(false)
+        if (!import.meta.client) {
+            return Promise.resolve(false)
+        }
 
         const pending = pendingConfirmations.get(app)
 
-        if (pending) return pending.promise
+        if (pending) {
+            return pending.promise
+        }
 
         let resolve!: (confirmed: boolean) => void
-        const promise = new Promise<boolean>(done => { resolve = done })
+        const promise = new Promise<boolean>(done => {
+            resolve = done
+        })
 
-        pendingConfirmations.set(app, { promise, resolve })
-        confirmation.value = { ...options }
+        pendingConfirmations.set(app, {
+            promise,
+            resolve
+        })
+        confirmation.value = {
+            ...options
+        }
 
         return promise
     }
@@ -39,5 +55,9 @@ export const useConfirm = () => {
         pending?.resolve(confirmed)
     }
 
-    return { confirmation, confirm, resolveConfirm }
+    return {
+        confirmation,
+        confirm,
+        resolveConfirm
+    }
 }

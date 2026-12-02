@@ -2,46 +2,63 @@
     <Teleport to="body">
         <dialog
             ref="dialog"
-            class="move-modal w-[min(34rem,_calc(100vw_-_2rem))] max-h-[calc(100dvh_-_2rem)] p-0 overflow-y-auto
-                text-foreground bg-surface border border-control-border rounded-[20px] shadow-[0_24px_80px_#0008]
-                backdrop:bg-[#0009]"
+            class="move-modal max-h-[calc(100dvh_-_2rem)] w-[min(34rem,_calc(100vw_-_2rem))]
+                overflow-y-auto rounded-[20px] border border-control-border bg-surface p-0
+                text-foreground shadow-[0_24px_80px_#0008] backdrop:bg-[#0009]"
             @cancel.prevent="close"
             v-on="backdrop"
         >
             <div class="modal-content p-5">
                 <div class="modal-heading flex items-start justify-between gap-4">
                     <div>
-                        <h2 class="m-0 text-[1.1rem]" :id="`${id}-title`">
+                        <h2
+                            class="m-0 text-[1.1rem]"
+                            :id="`${id}-title`"
+                        >
                             {{ $countMsg('moveItems', items.length) }}
                         </h2>
-                        <p class="text-heading-muted text-[0.8125rem] leading-normal">{{ $msg("Choose the folder you want to move your selection to.") }}</p>
+                        <p class="text-[0.8125rem] leading-normal text-heading-muted">
+                            {{
+                                $msg(
+                                    'Choose the folder you want to move your selection to.'
+                                )
+                            }}
+                        </p>
                     </div>
                     <button
                         type="button"
-                        class="close-button inline-flex items-center justify-center gap-2 min-h-8 p-0 text-content bg-transparent
-                            border-0 rounded-lg text-sm cursor-pointer w-8 shrink-0 hover:enabled:bg-control-border
-                            disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-accent
-                            focus-visible:-outline-offset-2"
+                        class="close-button inline-flex min-h-8 w-8 shrink-0 cursor-pointer items-center
+                            justify-center gap-2 rounded-lg border-0 bg-transparent p-0 text-sm
+                            text-content focus-visible:outline-2 focus-visible:-outline-offset-2
+                            focus-visible:outline-accent hover:enabled:bg-control-border
+                            disabled:cursor-not-allowed disabled:opacity-40"
                         :disabled="isMoving"
                         @click="close"
                     >
                         <Icon name="solar:close-circle-linear" />
                     </button>
                 </div>
-                <nav class="breadcrumbs flex items-center gap-1 overflow-x-auto mt-2 mr-0 mb-3 ml-0">
-                    <button class="move-breadcrumb"
+                <nav
+                    class="breadcrumbs mt-2 mr-0 mb-3 ml-0 flex items-center gap-1 overflow-x-auto"
+                >
+                    <button
+                        class="move-breadcrumb"
                         type="button"
                         :disabled="isMoving"
                         @click="navigate(null)"
                     >
-                        {{ $msg("My files") }}
+                        {{ $msg('My files') }}
                     </button>
                     <template
                         v-for="folder in breadcrumbs"
                         :key="folder.id"
                     >
-                        <Icon class="shrink-0 text-muted" name="solar:alt-arrow-right-linear" />
-                        <button class="move-breadcrumb"
+                        <Icon
+                            class="shrink-0 text-muted"
+                            name="solar:alt-arrow-right-linear"
+                        />
+                        <button
+                            class="move-breadcrumb"
                             type="button"
                             :disabled="isMoving"
                             @click="navigate(folder.id)"
@@ -50,36 +67,44 @@
                         </button>
                     </template>
                 </nav>
-                <label class="search-field flex items-center gap-2 py-0 px-3 min-h-10 text-muted bg-canvas border
-                    border-control-border rounded-lg focus-within:border-accent">
+                <label
+                    class="search-field flex min-h-10 items-center gap-2 rounded-lg border
+                        border-control-border bg-canvas px-3 py-0 text-muted
+                        focus-within:border-accent"
+                >
                     <Icon name="solar:magnifier-linear" />
-                    <input class="flex-1 min-w-0 py-[0.6rem] px-0 text-foreground bg-transparent border-0 outline-none text-sm
-                        leading-[inherit]"
+                    <input
+                        class="min-w-0 flex-1 border-0 bg-transparent px-0 py-[0.6rem] text-sm
+                            leading-[inherit] text-foreground outline-none"
                         ref="searchInput"
                         v-model="search"
                         type="search"
-                        :placeholder='$msg("Search folders here...")'
+                        :placeholder="$msg('Search folders here...')"
                         :disabled="isMoving"
                     />
                 </label>
-                <div class="folder-list min-h-40 max-h-72 overflow-y-auto mt-3">
+                <div class="folder-list mt-3 max-h-72 min-h-40 overflow-y-auto">
                     <p
                         v-if="loading"
-                        class="list-message text-heading-muted text-[0.8125rem] leading-normal flex flex-col items-center
-                            justify-center min-h-36 py-0 px-4 text-center"
+                        class="list-message flex min-h-36 flex-col items-center justify-center px-4 py-0
+                            text-center text-[0.8125rem] leading-normal text-heading-muted"
                     >
-                        {{ $msg("Loading folders...") }}
+                        {{ $msg('Loading folders...') }}
                     </p>
                     <div
                         v-else-if="loadError"
-                        class="list-message flex flex-col items-center justify-center min-h-36 py-0 px-4 text-center"
+                        class="list-message flex min-h-36 flex-col items-center justify-center px-4 py-0
+                            text-center"
                     >
-                        <p class="text-heading-muted text-[0.8125rem] leading-normal">{{ $msg(loadError || '') }}</p>
-                        <button class="move-button"
+                        <p class="text-[0.8125rem] leading-normal text-heading-muted">
+                            {{ $msg(loadError || '') }}
+                        </p>
+                        <button
+                            class="move-button"
                             type="button"
                             @click="loadFolders"
                         >
-                            {{ $msg("Try again") }}
+                            {{ $msg('Try again') }}
                         </button>
                     </div>
                     <template v-else>
@@ -87,61 +112,80 @@
                             v-for="folder in childFolders"
                             :key="folder.id"
                             type="button"
-                            class="folder-row flex items-center justify-center gap-3 min-h-10 p-3 text-content bg-transparent border-0
-                                rounded-lg text-sm cursor-pointer w-full text-left hover:enabled:bg-control-border
-                                disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-accent
-                                focus-visible:-outline-offset-2"
+                            class="folder-row flex min-h-10 w-full cursor-pointer items-center
+                                justify-center gap-3 rounded-lg border-0 bg-transparent p-3 text-left
+                                text-sm text-content focus-visible:outline-2
+                                focus-visible:-outline-offset-2 focus-visible:outline-accent
+                                hover:enabled:bg-control-border disabled:cursor-not-allowed
+                                disabled:opacity-40"
                             :disabled="isMoving || excludedFolders.has(folder.id)"
                             :title="
                                 excludedFolders.has(folder.id)
-                                    ? $msg('A selected folder and its subfolders cannot be destinations.')
+                                    ? $msg(
+                                          'A selected folder and its subfolders cannot be destinations.'
+                                      )
                                     : folder.name
                             "
                             @click="navigate(folder.id)"
                         >
                             <Icon
                                 name="solar:folder-bold"
-                                class="folder-icon text-accent text-lg leading-[inherit] shrink-0 size-4.5"
+                                class="folder-icon size-4.5 shrink-0 text-lg leading-[inherit]
+                                    text-accent"
                             />
-                            <span class="folder-name flex-1 min-w-0 truncate">{{ folder.name }}</span>
-                            <Icon class="text-lg leading-[inherit] shrink-0 size-4.5" name="solar:alt-arrow-right-linear" />
+                            <span class="folder-name min-w-0 flex-1 truncate">
+                                {{ folder.name }}
+                            </span>
+                            <Icon
+                                class="size-4.5 shrink-0 text-lg leading-[inherit]"
+                                name="solar:alt-arrow-right-linear"
+                            />
                         </button>
                         <p
                             v-if="!childFolders.length"
-                            class="list-message text-heading-muted text-[0.8125rem] leading-normal flex flex-col items-center
-                                justify-center min-h-36 py-0 px-4 text-center"
+                            class="list-message flex min-h-36 flex-col items-center justify-center px-4
+                                py-0 text-center text-[0.8125rem] leading-normal text-heading-muted"
                         >
                             {{
                                 search
                                     ? $msg('No matching folders.')
-                                    : $msg('No subfolders here. You can move your selection to this folder.')
+                                    : $msg(
+                                          'No subfolders here. You can move your selection to this folder.'
+                                      )
                             }}
                         </p>
                     </template>
                 </div>
                 <p
                     v-if="saveError"
-                    class="form-error text-danger text-[0.8125rem] leading-normal wrap-anywhere"
+                    class="form-error text-[0.8125rem] leading-normal wrap-anywhere text-danger"
                 >
                     {{ $msg(saveError || '') }}
                 </p>
-                <div class="modal-footer flex items-center justify-between flex-wrap gap-3 border-t border-t-control-border pt-4
-                    mt-3">
-                    <span class="destination-label max-w-56 text-muted text-[0.8125rem] truncate">{{ $msg("To:") }} {{ destinationLabel }}</span>
-                    <div class="footer-actions flex gap-2 ml-auto">
-                        <button class="move-button"
+                <div
+                    class="modal-footer mt-3 flex flex-wrap items-center justify-between gap-3 border-t
+                        border-t-control-border pt-4"
+                >
+                    <span class="destination-label max-w-56 truncate text-[0.8125rem] text-muted">
+                        {{ $msg('To:') }} {{ destinationLabel }}
+                    </span>
+                    <div class="footer-actions ml-auto flex gap-2">
+                        <button
+                            class="move-button"
                             type="button"
                             :disabled="isMoving"
                             @click="close"
                         >
-                            {{ $msg("Cancel") }}
+                            {{ $msg('Cancel') }}
                         </button>
                         <button
                             type="button"
-                            class="primary inline-flex items-center justify-center gap-2 min-h-10 py-0 px-3 text-on-primary bg-primary
-                                border rounded-lg text-sm cursor-pointer border-primary hover:enabled:bg-primary/85
-                                disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-accent
-                                focus-visible:-outline-offset-2"
+                            class="primary inline-flex min-h-10 cursor-pointer items-center
+                                justify-center gap-2 rounded-lg border border-primary bg-primary px-3
+                                py-0 text-sm text-on-primary focus-visible:outline-2
+                                focus-visible:-outline-offset-2 focus-visible:outline-accent
+                                hover:enabled:bg-primary/85 disabled:cursor-not-allowed
+                                disabled:opacity-40"
                             :disabled="!canMove"
                             @click="move"
                         >
@@ -157,8 +201,11 @@
 
 <script setup lang="ts">
 import { modalBackdrop } from '~/utils/modalBackdrop'
-const backdrop = modalBackdrop(() => close())
 import type { DestinationFolder, SelectionItem } from '~~/shared/schemas/selection'
+
+const backdrop = modalBackdrop(() => {
+    return close()
+})
 
 const props = defineProps<{
     open: boolean
@@ -200,8 +247,14 @@ const folderMap = computed(() => {
 })
 
 const excludedFolders = computed(() => {
-    const selectedFolders = props.items.filter(item => item.type === 'folder')
-    const selectedFolderIds = new Set(selectedFolders.map(folder => folder.id))
+    const selectedFolders = props.items.filter(item => {
+        return item.type === 'folder'
+    })
+    const selectedFolderIds = new Set(
+        selectedFolders.map(folder => {
+            return folder.id
+        })
+    )
     const excludedFolderIds = new Set<string>()
 
     for (const folder of folders.value) {
@@ -238,7 +291,7 @@ const childFolders = computed(() => {
 
 const destinationLabel = computed(() => {
     if (!destinationId.value) {
-        return localize("My files")
+        return localize('My files')
     }
 
     const destinationFolder = folderMap.value.get(destinationId.value)
@@ -311,14 +364,16 @@ const loadFolders = async () => {
     loadError.value = ''
 
     try {
-        const result = await $fetch<{ folders: DestinationFolder[] }>('/api/folders/tree')
+        const result = await $fetch<{
+            folders: DestinationFolder[]
+        }>('/api/folders/tree')
 
         if (version === loadVersion) {
             folders.value = result.folders
         }
     } catch (error: any) {
         if (version === loadVersion) {
-            loadError.value = resolveApiError(error, localize("Could not load folders."))
+            loadError.value = resolveApiError(error, localize('Could not load folders.'))
         }
     } finally {
         if (version === loadVersion) {
@@ -327,10 +382,20 @@ const loadFolders = async () => {
     }
 }
 
-watch(isMoving, value => emit('pending', value), { flush: 'sync' })
+watch(
+    isMoving,
+    value => {
+        return emit('pending', value)
+    },
+    {
+        flush: 'sync'
+    }
+)
 
 watch(
-    () => props.open,
+    () => {
+        return props.open
+    },
     async open => {
         if (!open) {
             loadVersion++
@@ -356,7 +421,10 @@ watch(
         searchInput.value?.focus()
         await loadFolders()
     },
-    { immediate: true, flush: 'post' }
+    {
+        immediate: true,
+        flush: 'post'
+    }
 )
 
 const move = async () => {
@@ -375,15 +443,25 @@ const move = async () => {
 
         openToast(
             result.movedCount
-                ? localize("Selection moved successfully.")
-                : localize("The items are already in this folder."),
-            'success', { notification: result.movedCount ? { get title() { return localize("Items moved") }, category: 'library', href: '/folders' } : false }
+                ? localize('Selection moved successfully.')
+                : localize('The items are already in this folder.'),
+            'success',
+            {
+                notification: result.movedCount
+                    ? {
+                          get title() {
+                              return localize('Items moved')
+                          },
+                          category: 'library',
+                          href: '/folders'
+                      }
+                    : false
+            }
         )
         emit('moved')
         emit('close')
     } catch (error: any) {
-        saveError.value =
-            resolveApiError(error, localize("Could not move the selected items."))
+        saveError.value = resolveApiError(error, localize('Could not move the selected items.'))
     }
 }
 </script>
@@ -393,18 +471,18 @@ const move = async () => {
 
 @layer components {
     .move-breadcrumb {
-        @apply inline-flex items-center justify-center gap-2 min-h-8 py-0 px-2;
-        @apply text-accent bg-transparent border-0 rounded-lg text-sm cursor-pointer shrink-0;
-        @apply max-w-56 hover:enabled:bg-control-border disabled:opacity-40 disabled:cursor-not-allowed;
-        @apply focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2;
+        @apply inline-flex min-h-8 items-center justify-center gap-2 px-2 py-0;
+        @apply shrink-0 cursor-pointer rounded-lg border-0 bg-transparent text-sm text-accent;
+        @apply max-w-56 hover:enabled:bg-control-border disabled:cursor-not-allowed disabled:opacity-40;
+        @apply focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent;
         @apply truncate;
     }
 
     .move-button {
-        @apply inline-flex items-center justify-center gap-2 min-h-10 py-0 px-3;
-        @apply text-content bg-raised border border-control-border rounded-lg text-sm cursor-pointer;
-        @apply hover:enabled:bg-control-border disabled:opacity-40 disabled:cursor-not-allowed;
-        @apply focus-visible:outline-2 focus-visible:outline-accent focus-visible:-outline-offset-2;
+        @apply inline-flex min-h-10 items-center justify-center gap-2 px-3 py-0;
+        @apply cursor-pointer rounded-lg border border-control-border bg-raised text-sm text-content;
+        @apply hover:enabled:bg-control-border disabled:cursor-not-allowed disabled:opacity-40;
+        @apply focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent;
     }
 }
 </style>

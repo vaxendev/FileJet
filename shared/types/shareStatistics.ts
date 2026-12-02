@@ -3,5 +3,9 @@ export interface ShareStatistics {
     downloads: string
     lastViewedAt: string | null
     lastDownloadedAt: string | null
-    daily: { day: string; views: string; downloads: string }[]
+    daily: {
+        day: string
+        views: string
+        downloads: string
+    }[]
 }

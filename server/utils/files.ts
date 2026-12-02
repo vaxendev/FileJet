@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { resolve, dirname, sep } from 'node:path'
+import { dirname, sep } from 'node:path'
 import { mkdir, open, unlink } from 'node:fs/promises'
 import type { MultiPartData } from 'h3'
 import type { Prisma } from '~~/src/generated/prisma/client'
@@ -8,7 +8,10 @@ import { recordCleanUpload, requireCleanScan } from './fileSecurity'
 import { scanClamBytes, type ScanVerdict } from './clamav'
 export { resolveStoragePath as storagePath } from './storagePaths'
 
-export type FilePart = MultiPartData & { name: 'files'; filename: string }
+export type FilePart = MultiPartData & {
+    name: 'files'
+    filename: string
+}
 
 export function isFilePart(part: MultiPartData): part is FilePart {
     return (
@@ -19,18 +22,29 @@ export function isFilePart(part: MultiPartData): part is FilePart {
     )
 }
 
-export const getFileParts = (formData: MultiPartData[]): FilePart[] => formData.filter(isFilePart)
+export const getFileParts = (formData: MultiPartData[]): FilePart[] => {
+    return formData.filter(isFilePart)
+}
 
-export const getTotalUploadSize = (files: FilePart[]): bigint =>
-    files.reduce((total, file) => total + BigInt(file.data.length), 0n)
+export const getTotalUploadSize = (files: FilePart[]): bigint => {
+    return files.reduce((total, file) => {
+        return total + BigInt(file.data.length)
+    }, 0n)
+}
 
-export async function saveFileToStorage(userId: string, file: FilePart, key?: string, db?: Prisma.TransactionClient, scanned?: ScanVerdict) {
+export async function saveFileToStorage(
+    userId: string,
+    file: FilePart,
+    key?: string,
+    db?: Prisma.TransactionClient,
+    scanned?: ScanVerdict
+) {
     if (!/^[0-9a-f-]{36}$/i.test(userId)) {
         throw new Error('Invalid storage owner.')
     }
 
     const safeName = file.filename.replace(/[/\\\0]/g, '_')
-    const proof = scanned ?? await scanClamBytes(file.data)
+    const proof = scanned ?? (await scanClamBytes(file.data))
     requireCleanScan(proof)
     const storageKey = key ?? `${userId}/${randomUUID()}`
 
@@ -44,7 +58,9 @@ export async function saveFileToStorage(userId: string, file: FilePart, key?: st
         throw new Error('Invalid storage owner.')
     }
 
-    await mkdir(dirname(filePath), { recursive: true })
+    await mkdir(dirname(filePath), {
+        recursive: true
+    })
 
     const handle = await open(filePath, 'wx', 0o600)
 
@@ -54,7 +70,9 @@ export async function saveFileToStorage(userId: string, file: FilePart, key?: st
         await handle.close()
         await recordCleanUpload(userId, storageKey, proof, db)
     } catch (error) {
-        await handle.close().catch(() => {})
+        await handle.close().catch(() => {
+            return undefined
+        })
 
         try {
             await unlink(filePath)
@@ -67,5 +85,8 @@ export async function saveFileToStorage(userId: string, file: FilePart, key?: st
         throw error
     }
 
-    return { safeName, storageKey }
+    return {
+        safeName,
+        storageKey
+    }
 }

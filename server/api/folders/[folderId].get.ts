@@ -1,42 +1,79 @@
 import { throwError } from '~~/server/utils/error'
-import { prisma } from '../../utils/prisma'
-import { getAuthSession } from '../../utils/auth'
-import { isUuid } from '../../utils/validation'
-import { shareState } from '../../utils/shares'
-import { getFolderContents, getFolderTree } from '../../utils/folderContents'
+import { prisma } from '~~/server/utils/prisma'
+import { getAuthSession } from '~~/server/utils/auth'
+import { isUuid } from '~~/server/utils/validation'
+import { shareState } from '~~/server/utils/shares'
+import { getFolderContents, getFolderTree } from '~~/server/utils/folderContents'
 
 export default defineEventHandler(async event => {
     const session = getAuthSession(event)
 
-    if (!session) throwError(401, 'You need to be logged in.')
+    if (!session) {
+        throwError(401, 'You need to be logged in.')
+    }
 
     const id = getRouterParam(event, 'folderId')
 
-    if (!id || !isUuid(id)) throwError(400, 'Invalid folder ID.')
+    if (!id || !isUuid(id)) {
+        throwError(400, 'Invalid folder ID.')
+    }
 
-    const folder = await prisma.folders.findFirst({ where: { id, user_id: session.userId } })
+    const folder = await prisma.folders.findFirst({
+        where: {
+            id,
+            user_id: session.userId
+        }
+    })
 
-    if (!folder) throwError(404, 'Folder not found.')
+    if (!folder) {
+        throwError(404, 'Folder not found.')
+    }
 
     const [contents, tree, parent, share] = await Promise.all([
         getFolderContents(session.userId, id, true),
         getFolderTree(session.userId, id),
         folder.parent_folder_id
             ? prisma.folders.findFirst({
-                  where: { id: folder.parent_folder_id, user_id: session.userId },
-                  select: { id: true, name: true }
+                  where: {
+                      id: folder.parent_folder_id,
+                      user_id: session.userId
+                  },
+                  select: {
+                      id: true,
+                      name: true
+                  }
               })
             : null,
         prisma.shared_items.findFirst({
-            where: { user_id: session.userId, item_id: id, item_type: 'folder' }
+            where: {
+                user_id: session.userId,
+                item_id: id,
+                item_type: 'folder'
+            }
         })
     ])
 
-    const where = { user_id: session.userId, folder_id: { in: tree }, hidden: false }
+    const where = {
+        user_id: session.userId,
+        folder_id: {
+            in: tree
+        },
+        hidden: false
+    }
 
     const [files, notes] = await Promise.all([
-        prisma.files.aggregate({ where, _sum: { size: true } }),
-        prisma.notes.aggregate({ where, _sum: { size: true } })
+        prisma.files.aggregate({
+            where,
+            _sum: {
+                size: true
+            }
+        }),
+        prisma.notes.aggregate({
+            where,
+            _sum: {
+                size: true
+            }
+        })
     ])
 
     setHeader(event, 'Cache-Control', 'no-store')

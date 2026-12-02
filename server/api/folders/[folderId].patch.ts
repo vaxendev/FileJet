@@ -24,8 +24,9 @@ export default defineEventHandler(async event => {
 
         const parsed = folderNameSchema.safeParse(body?.newName)
 
-        if (!parsed.success)
+        if (!parsed.success) {
             throwError(400, parsed.error.issues[0]?.message || 'Invalid folder name.')
+        }
 
         const name = parsed.data
 

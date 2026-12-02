@@ -25,7 +25,9 @@ export default defineEventHandler(async event => {
             folders
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'Failed to fetch folders.')
     }

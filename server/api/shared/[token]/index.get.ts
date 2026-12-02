@@ -1,6 +1,6 @@
-import { getPublicShare } from '../../../utils/shares'
-import { assertShareAccess } from '../../../utils/shareSecurity'
-import { enforceRateLimit } from '../../../utils/rateLimit'
+import { getPublicShare } from '~~/server/utils/shares'
+import { assertShareAccess } from '~~/server/utils/shareSecurity'
+import { enforceRateLimit } from '~~/server/utils/rateLimit'
 import { prisma } from '~~/server/utils/prisma'
 import { throwError } from '~~/server/utils/error'
 
@@ -12,27 +12,61 @@ export default defineEventHandler(async event => {
         try {
             assertShareAccess(event, sharedItem)
         } catch (err: any) {
-            if (err.statusCode !== 401) throw err
+            if (err.statusCode !== 401) {
+                throw err
+            }
 
-            const itemName =
-                sharedItem.item_type === 'file'
-                    ? await prisma.files.findFirst({
-                          where: { id: sharedItem.item_id, user_id: sharedItem.user_id },
-                          select: { name: true, original_name: true }
-                      }).then(item => item ? item.original_name || item.name : null)
-                    : sharedItem.item_type === 'folder'
-                      ? await prisma.folders.findFirst({
-                            where: { id: sharedItem.item_id, user_id: sharedItem.user_id },
-                            select: { name: true }
-                        }).then(item => item?.name ?? null)
-                      : sharedItem.item_type === 'note'
-                        ? await prisma.notes.findFirst({
-                              where: { id: sharedItem.item_id, user_id: sharedItem.user_id },
-                              select: { title: true }
-                          }).then(item => item?.title ?? null)
-                        : null
+            let itemName
+            if (sharedItem.item_type === 'file') {
+                itemName = await prisma.files
+                    .findFirst({
+                        where: {
+                            id: sharedItem.item_id,
+                            user_id: sharedItem.user_id
+                        },
+                        select: {
+                            name: true,
+                            original_name: true
+                        }
+                    })
+                    .then(item => {
+                        return item ? item.original_name || item.name : null
+                    })
+            } else if (sharedItem.item_type === 'folder') {
+                itemName = await prisma.folders
+                    .findFirst({
+                        where: {
+                            id: sharedItem.item_id,
+                            user_id: sharedItem.user_id
+                        },
+                        select: {
+                            name: true
+                        }
+                    })
+                    .then(item => {
+                        return item?.name ?? null
+                    })
+            } else if (sharedItem.item_type === 'note') {
+                itemName = await prisma.notes
+                    .findFirst({
+                        where: {
+                            id: sharedItem.item_id,
+                            user_id: sharedItem.user_id
+                        },
+                        select: {
+                            title: true
+                        }
+                    })
+                    .then(item => {
+                        return item?.title ?? null
+                    })
+            } else {
+                itemName = null
+            }
 
-            if (itemName === null) throwError(404, 'Shared item not found.')
+            if (itemName === null) {
+                throwError(404, 'Shared item not found.')
+            }
 
             throwError(401, 'A password is required for this share link.', {
                 data: {
@@ -135,7 +169,9 @@ export default defineEventHandler(async event => {
 
         throwError(400, 'Invalid shared item type.')
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'An error occurred while getting the share item.')
     }

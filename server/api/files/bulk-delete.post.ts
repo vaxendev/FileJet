@@ -9,7 +9,9 @@ export default defineEventHandler(async event => {
     try {
         const session = getAuthSession(event)
 
-        if (!session) throwError(401, 'You need to be logged in.')
+        if (!session) {
+            throwError(401, 'You need to be logged in.')
+        }
 
         enforceRateLimit(event, `files-delete:${session.userId}`, 10, 60 * 1000)
 
@@ -24,11 +26,21 @@ export default defineEventHandler(async event => {
             throwError(400, 'Select between 1 and 200 files.')
         }
 
-        if (body.fileIds.some((id: unknown) => typeof id !== 'string' || !isUuid(id))) {
+        if (
+            body.fileIds.some((id: unknown) => {
+                return typeof id !== 'string' || !isUuid(id)
+            })
+        ) {
             throwError(400, 'Invalid file ID.')
         }
 
-        const fileIds = [...new Set<string>(body.fileIds.map((id: string) => id.toLowerCase()))]
+        const fileIds = [
+            ...new Set<string>(
+                body.fileIds.map((id: string) => {
+                    return id.toLowerCase()
+                })
+            )
+        ]
 
         const result = await prisma.$transaction(async tx => {
             await lockStorageUser(tx, session.userId)
@@ -44,12 +56,24 @@ export default defineEventHandler(async event => {
             if (files.length !== fileIds.length) {
                 throwError(404, 'One or more selected files could not be found.')
             }
-            await protectHiddenRows(event, session.userId, files.map(file => ({ hidden: file.hidden, folderId: file.folder_id })), tx)
+            await protectHiddenRows(
+                event,
+                session.userId,
+                files.map(file => {
+                    return {
+                        hidden: file.hidden,
+                        folderId: file.folder_id
+                    }
+                }),
+                tx
+            )
 
             await tx.favorites.deleteMany({
                 where: {
                     user_id: session.userId,
-                    file_id: { in: fileIds }
+                    file_id: {
+                        in: fileIds
+                    }
                 }
             })
 
@@ -83,7 +107,12 @@ export default defineEventHandler(async event => {
                 })
             }
 
-            return { deletedIds: files.map(file => file.id), trashIds }
+            return {
+                deletedIds: files.map(file => {
+                    return file.id
+                }),
+                trashIds
+            }
         })
 
         return {
@@ -92,7 +121,9 @@ export default defineEventHandler(async event => {
             failedIds: []
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'Selected files could not be deleted.')
     }

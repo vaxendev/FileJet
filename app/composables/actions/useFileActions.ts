@@ -7,14 +7,18 @@ export const useFileActions = (folderId?: string) => {
     const activeRequests = ref(0)
     const activeDeletes = ref(0)
 
-    const isLoading = computed(() => activeRequests.value > 0 || isUploading.value)
+    const isLoading = computed(() => {
+        return activeRequests.value > 0 || isUploading.value
+    })
 
     const { isUploading, isProcessing, uploadProgress, upload } = useUpload(
         folderId ? `/api/files?folderId=${encodeURIComponent(folderId)}` : '/api/files',
         'File'
     )
 
-    const isDeleting = computed(() => activeDeletes.value > 0)
+    const isDeleting = computed(() => {
+        return activeDeletes.value > 0
+    })
 
     const startLoading = () => {
         activeRequests.value++
@@ -24,8 +28,9 @@ export const useFileActions = (folderId?: string) => {
         activeRequests.value = Math.max(0, activeRequests.value - 1)
     }
 
-    const uploadFiles = (files: FileList | File[], onSuccess?: () => Promise<void>) =>
-        upload(files, onSuccess)
+    const uploadFiles = (files: FileList | File[], onSuccess?: () => Promise<void>) => {
+        return upload(files, onSuccess)
+    }
 
     const deleteFile = async (
         fileId: string,
@@ -45,7 +50,9 @@ export const useFileActions = (folderId?: string) => {
 
             await syncTrash()
 
-            if (options.notify !== false) notifyTrashed(result, 'file')
+            if (options.notify !== false) {
+                notifyTrashed(result, 'file')
+            }
 
             await onSuccess?.()
 
@@ -59,7 +66,14 @@ export const useFileActions = (folderId?: string) => {
     const deleteFiles = async (fileIds: string[], options: TrashMoveOptions = {}) => {
         const uniqueIds = [...new Set(fileIds)]
 
-        if (!uniqueIds.length) return { success: true, deletedIds: [], failedIds: [], trashIds: [] }
+        if (!uniqueIds.length) {
+            return {
+                success: true,
+                deletedIds: [],
+                failedIds: [],
+                trashIds: []
+            }
+        }
 
         activeDeletes.value++
         startLoading()
@@ -67,12 +81,16 @@ export const useFileActions = (folderId?: string) => {
         try {
             const result = await $fetch<TrashMoveResult>('/api/files/bulk-delete', {
                 method: 'POST',
-                body: { fileIds: uniqueIds }
+                body: {
+                    fileIds: uniqueIds
+                }
             })
 
             await syncTrash()
 
-            if (options.notify !== false) notifyTrashed(result, 'file', true)
+            if (options.notify !== false) {
+                notifyTrashed(result, 'file', true)
+            }
 
             return result
         } finally {
@@ -116,11 +134,11 @@ export const useFileActions = (folderId?: string) => {
         original_name: string
     }) => {
         if (!canCopyFile(file.mime_type, file.original_name)) {
-            throw new Error(localize("Only text and image files can be copied to the clipboard."))
+            throw new Error(localize('Only text and image files can be copied to the clipboard.'))
         }
 
         if (!import.meta.client || !window.isSecureContext || !navigator.clipboard) {
-            throw new Error(localize("Clipboard access requires HTTPS or localhost."))
+            throw new Error(localize('Clipboard access requires HTTPS or localhost.'))
         }
 
         const mimeType = file.mime_type!.toLowerCase()
@@ -129,7 +147,9 @@ export const useFileActions = (folderId?: string) => {
             mimeType.startsWith('image/') &&
             (typeof ClipboardItem === 'undefined' || !navigator.clipboard.write)
         ) {
-            throw new Error(localize("Your browser does not support copying images to the clipboard."))
+            throw new Error(
+                localize('Your browser does not support copying images to the clipboard.')
+            )
         }
 
         startLoading()
@@ -141,7 +161,9 @@ export const useFileActions = (folderId?: string) => {
                 mimeType.startsWith('text/') &&
                 (typeof ClipboardItem === 'undefined' || !navigator.clipboard.write)
             ) {
-                const content = await $fetch<string>(previewUrl, { responseType: 'text' })
+                const content = await $fetch<string>(previewUrl, {
+                    responseType: 'text'
+                })
                 await navigator.clipboard.writeText(content)
 
                 return
@@ -149,13 +171,19 @@ export const useFileActions = (folderId?: string) => {
 
             const clipboardType = mimeType.startsWith('text/') ? 'text/plain' : 'image/png'
 
-            const content = $fetch<Blob>(previewUrl, { responseType: 'blob' }).then(async blob => {
+            const content = $fetch<Blob>(previewUrl, {
+                responseType: 'blob'
+            }).then(async blob => {
                 if (clipboardType === 'text/plain') {
-                    return new Blob([await blob.text()], { type: 'text/plain' })
+                    return new Blob([await blob.text()], {
+                        type: 'text/plain'
+                    })
                 }
 
                 if (mimeType === 'image/png') {
-                    return new Blob([blob], { type: clipboardType })
+                    return new Blob([blob], {
+                        type: clipboardType
+                    })
                 }
 
                 const image = new Image()
@@ -163,9 +191,14 @@ export const useFileActions = (folderId?: string) => {
 
                 try {
                     await new Promise<void>((resolve, reject) => {
-                        image.onload = () => resolve()
-                        image.onerror = () =>
-                            reject(new Error(localize("Image could not be loaded for copying.")))
+                        image.onload = () => {
+                            return resolve()
+                        }
+                        image.onerror = () => {
+                            return reject(
+                                new Error(localize('Image could not be loaded for copying.'))
+                            )
+                        }
                         image.src = imageUrl
                     })
 
@@ -175,14 +208,21 @@ export const useFileActions = (folderId?: string) => {
 
                     const context = canvas.getContext('2d')
 
-                    if (!context) throw new Error(localize("Image could not be prepared for copying."))
+                    if (!context) {
+                        throw new Error(localize('Image could not be prepared for copying.'))
+                    }
 
                     context.drawImage(image, 0, 0)
 
                     return await new Promise<Blob>((resolve, reject) => {
                         canvas.toBlob(png => {
-                            if (png) resolve(png)
-                            else reject(new Error(localize("Image could not be prepared for copying.")))
+                            if (png) {
+                                resolve(png)
+                            } else {
+                                reject(
+                                    new Error(localize('Image could not be prepared for copying.'))
+                                )
+                            }
                         }, 'image/png')
                     })
                 } finally {
@@ -190,9 +230,15 @@ export const useFileActions = (folderId?: string) => {
                 }
             })
 
-            content.catch(() => {})
+            content.catch(() => {
+                return undefined
+            })
 
-            await navigator.clipboard.write([new ClipboardItem({ [clipboardType]: content })])
+            await navigator.clipboard.write([
+                new ClipboardItem({
+                    [clipboardType]: content
+                })
+            ])
         } finally {
             stopLoading()
         }
@@ -202,10 +248,13 @@ export const useFileActions = (folderId?: string) => {
         const url = `/api/files/${encodeURIComponent(fileId)}/download`
 
         try {
-            await $fetch(url, { method: 'HEAD', retry: 0 })
+            await $fetch(url, {
+                method: 'HEAD',
+                retry: 0
+            })
         } catch (error: any) {
             if ((error?.statusCode ?? error?.status) === 404) {
-                throw new Error(localize("File not found in storage. Please upload it again."))
+                throw new Error(localize('File not found in storage. Please upload it again.'))
             }
 
             throw error

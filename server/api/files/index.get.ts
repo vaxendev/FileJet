@@ -22,13 +22,17 @@ export default defineEventHandler(async event => {
         })
 
         return {
-            files: files.map(file => ({
-                ...file,
-                size: file.size.toString()
-            }))
+            files: files.map(file => {
+                return {
+                    ...file,
+                    size: file.size.toString()
+                }
+            })
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'Failed to fetch files.')
     }

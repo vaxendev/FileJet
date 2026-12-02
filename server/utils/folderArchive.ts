@@ -10,7 +10,11 @@ export async function createFolderArchive(userId: string, folderId: string, publ
         where: {
             id: folderId,
             user_id: userId,
-            ...(publicShare ? { hidden: false } : {})
+            ...(publicShare
+                ? {
+                      hidden: false
+                  }
+                : {})
         }
     })
 
@@ -18,27 +22,29 @@ export async function createFolderArchive(userId: string, folderId: string, publ
         throwError(404, 'Folder not found.')
     }
 
-    const safe = (name: string) => {
+    const sanitizeEntryName = (name: string) => {
         const value = name.replace(/[/\\\0:]/g, '_').trim()
 
         return !value || value === '.' || value === '..' ? '_' : value
     }
 
-    const used = new Set<string>()
+    const usedEntryPaths = new Set<string>()
 
-    const unique = (filePath: string, itemId: string) => {
+    const getUniqueEntryPath = (filePath: string, itemId: string) => {
         let name = filePath
 
-        while (used.has(name)) {
+        while (usedEntryPaths.has(name)) {
             name = `${filePath}-${itemId}`
         }
 
-        used.add(name)
+        usedEntryPaths.add(name)
 
         return name
     }
 
-    const paths = new Map<string, string>([[root.id, unique(safe(root.name), root.id)]])
+    const folderPaths = new Map<string, string>([
+        [root.id, getUniqueEntryPath(sanitizeEntryName(root.name), root.id)]
+    ])
 
     let pending = [root.id]
 
@@ -56,13 +62,22 @@ export async function createFolderArchive(userId: string, folderId: string, publ
         pending = []
 
         for (const folder of children) {
-            if (paths.has(folder.id)) continue
+            if (folderPaths.has(folder.id)) {
+                continue
+            }
 
-            const parentPath = paths.get(folder.parent_folder_id!)
+            const parentPath = folder.parent_folder_id
+                ? folderPaths.get(folder.parent_folder_id)
+                : undefined
 
-            if (!parentPath) continue
+            if (!parentPath) {
+                continue
+            }
 
-            paths.set(folder.id, unique(`${parentPath}/${safe(folder.name)}`, folder.id))
+            folderPaths.set(
+                folder.id,
+                getUniqueEntryPath(`${parentPath}/${sanitizeEntryName(folder.name)}`, folder.id)
+            )
 
             pending.push(folder.id)
         }
@@ -72,25 +87,28 @@ export async function createFolderArchive(userId: string, folderId: string, publ
         user_id: userId,
         hidden: false,
         folder_id: {
-            in: [...paths.keys()]
+            in: [...folderPaths.keys()]
         }
     }
 
     const [files, notes] = await Promise.all([
-        prisma.files.findMany({ where }),
-        prisma.notes.findMany({ where })
+        prisma.files.findMany({
+            where
+        }),
+        prisma.notes.findMany({
+            where
+        })
     ])
 
     const zipEntries: Record<string, Uint8Array> = {}
 
     // Boş klasörleri de ZIP'e ekle.
-    for (const folderPath of paths.values()) {
+    for (const folderPath of folderPaths.values()) {
         zipEntries[`${folderPath}/`] = new Uint8Array(0)
     }
 
-    // Dosyaları ekle.
     for (const file of files) {
-        const folderPath = paths.get(file.folder_id!)
+        const folderPath = file.folder_id ? folderPaths.get(file.folder_id) : undefined
 
         if (!folderPath) {
             throwError(409, 'Invalid file folder.')
@@ -105,20 +123,25 @@ export async function createFolderArchive(userId: string, folderId: string, publ
 
         const content = await readFile(filePath)
 
-        const entryName = unique(`${folderPath}/${safe(file.original_name)}`, file.id)
+        const entryName = getUniqueEntryPath(
+            `${folderPath}/${sanitizeEntryName(file.original_name)}`,
+            file.id
+        )
 
         zipEntries[entryName] = new Uint8Array(content)
     }
 
-    // Notları .txt olarak ekle.
     for (const note of notes) {
-        const folderPath = paths.get(note.folder_id!)
+        const folderPath = note.folder_id ? folderPaths.get(note.folder_id) : undefined
 
         if (!folderPath) {
             throwError(409, 'Invalid note folder.')
         }
 
-        const entryName = unique(`${folderPath}/${safe(note.title)}.txt`, note.id)
+        const entryName = getUniqueEntryPath(
+            `${folderPath}/${sanitizeEntryName(note.title)}.txt`,
+            note.id
+        )
 
         zipEntries[entryName] = strToU8(note.content)
     }
@@ -128,19 +151,65 @@ export async function createFolderArchive(userId: string, folderId: string, publ
     })
 
     if (publicShare) {
-        await prisma.$transaction(async tx => {
-            const { folders, hiddenFolders } = await libraryFolderScopes(userId, tx)
-            const currentFolders = new Map(folders.map(folder => [folder.id, folder.parent_folder_id]))
-            const [currentFiles, currentNotes] = await Promise.all([
-                tx.files.findMany({ where: { user_id: userId, id: { in: files.map(file => file.id) } }, select: { hidden: true, folder_id: true } }),
-                tx.notes.findMany({ where: { user_id: userId, id: { in: notes.map(note => note.id) } }, select: { hidden: true, folder_id: true } })
-            ])
-            if (currentFiles.length !== files.length || currentNotes.length !== notes.length ||
-                [...paths.keys()].some(id => !currentFolders.has(id) || hiddenFolders.has(id)) ||
-                [...currentFiles, ...currentNotes].some(item => item.hidden || !item.folder_id || hiddenFolders.has(item.folder_id)))
-                throwError(409, 'Folder visibility changed. Try again.')
-        }, { isolationLevel: 'RepeatableRead' })
+        await prisma.$transaction(
+            async tx => {
+                const { folders, hiddenFolders } = await libraryFolderScopes(userId, tx)
+                const currentFolders = new Map(
+                    folders.map(folder => {
+                        return [folder.id, folder.parent_folder_id]
+                    })
+                )
+                const [currentFiles, currentNotes] = await Promise.all([
+                    tx.files.findMany({
+                        where: {
+                            user_id: userId,
+                            id: {
+                                in: files.map(file => {
+                                    return file.id
+                                })
+                            }
+                        },
+                        select: {
+                            hidden: true,
+                            folder_id: true
+                        }
+                    }),
+                    tx.notes.findMany({
+                        where: {
+                            user_id: userId,
+                            id: {
+                                in: notes.map(note => {
+                                    return note.id
+                                })
+                            }
+                        },
+                        select: {
+                            hidden: true,
+                            folder_id: true
+                        }
+                    })
+                ])
+                if (
+                    currentFiles.length !== files.length ||
+                    currentNotes.length !== notes.length ||
+                    [...folderPaths.keys()].some(id => {
+                        return !currentFolders.has(id) || hiddenFolders.has(id)
+                    }) ||
+                    [...currentFiles, ...currentNotes].some(item => {
+                        return item.hidden || !item.folder_id || hiddenFolders.has(item.folder_id)
+                    })
+                ) {
+                    throwError(409, 'Folder visibility changed. Try again.')
+                }
+            },
+            {
+                isolationLevel: 'RepeatableRead'
+            }
+        )
     }
 
-    return { data: Buffer.from(zip), name: safe(root.name) + '.zip' }
+    return {
+        data: Buffer.from(zip),
+        name: sanitizeEntryName(root.name) + '.zip'
+    }
 }

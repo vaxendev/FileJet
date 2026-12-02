@@ -1,7 +1,7 @@
-import { inboxOwner } from '../../../utils/inbox'
-import { ownedQuarantineRecord } from '../../../utils/quarantine'
-import { scanStoredFile } from '../../../utils/fileSecurity'
-import { assertShareOrigin } from '../../../utils/shares'
+import { inboxOwner } from '~~/server/utils/inbox'
+import { ownedQuarantineRecord } from '~~/server/utils/quarantine'
+import { scanStoredFile } from '~~/server/utils/fileSecurity'
+import { assertShareOrigin } from '~~/server/utils/shares'
 export default defineEventHandler(async event => {
     assertShareOrigin(event)
     const userId = inboxOwner(event)

@@ -20,7 +20,9 @@ export default defineEventHandler(async event => {
             !Array.isArray(body.itemIds) ||
             body.itemIds.length === 0 ||
             body.itemIds.length > 200 ||
-            !body.itemIds.every((id: unknown) => typeof id === 'string' && isUuid(id))
+            !body.itemIds.every((id: unknown) => {
+                return typeof id === 'string' && isUuid(id)
+            })
         ) {
             throwError(400, 'Invalid item IDs.')
         }
@@ -31,7 +33,9 @@ export default defineEventHandler(async event => {
             async tx => {
                 const items = await tx.trash.findMany({
                     where: {
-                        id: { in: itemIds },
+                        id: {
+                            in: itemIds
+                        },
                         user_id: session.userId
                     }
                 })
@@ -41,20 +45,34 @@ export default defineEventHandler(async event => {
                 }
 
                 const selectedFolderIds = new Set(
-                    items.filter(item => item.item_type === 'folder').map(item => item.item_id)
+                    items
+                        .filter(item => {
+                            return item.item_type === 'folder'
+                        })
+                        .map(item => {
+                            return item.item_id
+                        })
                 )
 
                 const trashGroupIds = new Set(
                     items
-                        .filter(item => item.item_type === 'folder')
-                        .map(item => item.root_folder_id)
-                        .filter((id): id is string => id !== null)
+                        .filter(item => {
+                            return item.item_type === 'folder'
+                        })
+                        .map(item => {
+                            return item.root_folder_id
+                        })
+                        .filter((id): id is string => {
+                            return id !== null
+                        })
                 )
 
                 const trashItems = await tx.trash.findMany({
                     where: {
                         user_id: session.userId,
-                        root_folder_id: { in: [...trashGroupIds] }
+                        root_folder_id: {
+                            in: [...trashGroupIds]
+                        }
                     }
                 })
 
@@ -76,7 +94,11 @@ export default defineEventHandler(async event => {
                     }
                 }
 
-                const restoreItems = new Map(items.map(item => [item.id, item]))
+                const restoreItems = new Map(
+                    items.map(item => {
+                        return [item.id, item]
+                    })
+                )
 
                 for (const item of trashItems) {
                     if (
@@ -91,9 +113,15 @@ export default defineEventHandler(async event => {
 
                 const selectedItems = [...restoreItems.values()]
 
-                const folders = selectedItems.filter(item => item.item_type === 'folder')
+                const folders = selectedItems.filter(item => {
+                    return item.item_type === 'folder'
+                })
 
-                const foldersToRestoreIds = new Set(folders.map(folder => folder.item_id))
+                const foldersToRestoreIds = new Set(
+                    folders.map(folder => {
+                        return folder.item_id
+                    })
+                )
 
                 for (const item of selectedItems) {
                     if (
@@ -111,7 +139,9 @@ export default defineEventHandler(async event => {
                     let restored = 0
 
                     for (const folder of folders) {
-                        if (restoredFolderIds.has(folder.item_id)) continue
+                        if (restoredFolderIds.has(folder.item_id)) {
+                            continue
+                        }
 
                         if (!folder.name) {
                             throwError(409, 'Folder data is incomplete.')
@@ -120,7 +150,9 @@ export default defineEventHandler(async event => {
                         const parentId = folder.parent_folder_id
 
                         if (parentId && !restoredFolderIds.has(parentId)) {
-                            if (foldersToRestoreIds.has(parentId)) continue
+                            if (foldersToRestoreIds.has(parentId)) {
+                                continue
+                            }
 
                             const existingParent = await tx.folders.findFirst({
                                 where: {
@@ -154,7 +186,9 @@ export default defineEventHandler(async event => {
                     }
                 }
 
-                const files = selectedItems.filter(item => item.item_type === 'file')
+                const files = selectedItems.filter(item => {
+                    return item.item_type === 'file'
+                })
 
                 for (const file of files) {
                     if (
@@ -196,7 +230,9 @@ export default defineEventHandler(async event => {
                     })
                 }
 
-                const notes = selectedItems.filter(item => item.item_type === 'note')
+                const notes = selectedItems.filter(item => {
+                    return item.item_type === 'note'
+                })
 
                 for (const note of notes) {
                     if (!note.name || note.content === null || note.size === null) {
@@ -235,7 +271,9 @@ export default defineEventHandler(async event => {
                     where: {
                         user_id: session.userId,
                         id: {
-                            in: selectedItems.map(item => item.id)
+                            in: selectedItems.map(item => {
+                                return item.id
+                            })
                         }
                     }
                 })
@@ -246,7 +284,11 @@ export default defineEventHandler(async event => {
 
                 return selectedItems.length
             },
-            { isolationLevel: 'Serializable', maxWait: 5000, timeout: 50000 }
+            {
+                isolationLevel: 'Serializable',
+                maxWait: 5000,
+                timeout: 50000
+            }
         )
 
         return {
@@ -254,7 +296,9 @@ export default defineEventHandler(async event => {
             restoredCount
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'An unexpected error occurred while restoring items.')
     }

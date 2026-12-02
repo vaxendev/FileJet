@@ -1,25 +1,45 @@
 <template>
-    <QuickPreviewScope :items="paginatedItems" :selected-ids="selected"
-        class="folder-browser group/folder-browser flex-1 min-h-0 min-w-0 flex flex-col gap-3 p-5 max-phone:p-3"
+    <QuickPreviewScope
+        :items="paginatedItems"
+        :selected-ids="selected"
+        class="folder-browser group/folder-browser flex min-h-0 min-w-0 flex-1 flex-col gap-3 p-5
+            max-phone:p-3"
         :class="{ 'is-read-only': readOnly }"
     >
         <div class="contents-toolbar flex shrink-0 flex-col gap-3">
-            <div class="contents-heading-row flex min-w-0 flex-wrap items-center justify-between gap-3">
+            <div
+                class="contents-heading-row flex min-w-0 flex-wrap items-center justify-between gap-3"
+            >
                 <div class="flex min-w-0 items-center gap-2.5">
-                    <h2 class="m-0 text-sm font-semibold text-foreground">{{ $msg('Contents') }}</h2>
-                    <span class="rounded-md bg-control px-2 py-1 text-xs text-muted">{{ $countMsg('folderItems', items.length) }}</span>
+                    <h2 class="m-0 text-sm font-semibold text-foreground">
+                        {{ $msg('Contents') }}
+                    </h2>
+                    <span class="rounded-md bg-control px-2 py-1 text-xs text-muted">
+                        {{ $countMsg('folderItems', items.length) }}
+                    </span>
                 </div>
-                <div v-if="$slots.controls" class="contents-actions ml-auto flex min-w-0 flex-wrap items-center justify-end gap-2">
+                <div
+                    v-if="$slots.controls"
+                    class="contents-actions ml-auto flex min-w-0 flex-wrap items-center justify-end
+                        gap-2"
+                >
                     <slot name="controls" />
                 </div>
             </div>
             <div class="contents-toolbar-top border-b border-divider pb-3">
-                <SearchBox class="contents-search min-w-0"
+                <SearchBox
+                    class="contents-search min-w-0"
                     v-model="search"
-                    :placeholder='$msg("Search this folder...")'
+                    :placeholder="$msg('Search this folder...')"
                 />
-                <div v-if="!readOnly" class="contents-controls flex min-w-0 items-center">
-                    <TagFilter v-model="activeTag" :items="items" />
+                <div
+                    v-if="!readOnly"
+                    class="contents-controls flex min-w-0 items-center"
+                >
+                    <TagFilter
+                        v-model="activeTag"
+                        :items="items"
+                    />
                 </div>
                 <div class="contents-display-controls flex items-center gap-2">
                     <SortDropdown v-model="sort" />
@@ -32,27 +52,47 @@
             :is-loading="pending"
         >
             <template #loading>
-                <div class="contents-empty flex flex-col items-center justify-center gap-3 min-h-48 text-muted">{{ $msg("Loading folder contents...") }}</div>
+                <div
+                    class="contents-empty flex min-h-48 flex-col items-center justify-center gap-3
+                        text-muted"
+                >
+                    {{ $msg('Loading folder contents...') }}
+                </div>
             </template>
             <template
                 v-if="!pending && !filtered.length"
                 #empty
             >
-                <div class="contents-empty flex flex-col items-center justify-center gap-3 min-h-48 text-muted">
+                <div
+                    class="contents-empty flex min-h-48 flex-col items-center justify-center gap-3
+                        text-muted"
+                >
                     <Icon
                         name="solar:folder-linear"
                         size="2.5rem"
                     />
-                    <strong>{{ search ? $msg('No matching items') : $msg('This folder is empty') }}</strong>
+                    <strong>
+                        {{
+                            search
+                                ? $msg('No matching items')
+                                : $msg('This folder is empty')
+                        }}
+                    </strong>
                 </div>
             </template>
             <template #list>
                 <div class="table-scroll min-h-0 overflow-auto">
-                    <table class="mobile-item-table contents-table table-fixed border-collapse w-full min-w-144 text-left text-[0.85rem]
-                        text-secondary">
+                    <table
+                        class="mobile-item-table contents-table w-full min-w-144 table-fixed
+                            border-collapse text-left text-[0.85rem] text-secondary"
+                    >
                         <thead>
                             <tr>
-                                <th class="w-14 p-3 border-b border-b-divider sticky top-0 bg-surface font-medium text-heading-muted" v-if="!readOnly">
+                                <th
+                                    class="sticky top-0 w-14 border-b border-b-divider bg-surface p-3
+                                        font-medium text-heading-muted"
+                                    v-if="!readOnly"
+                                >
                                     <input
                                         type="checkbox"
                                         class="item-checkbox file-checkbox"
@@ -62,23 +102,53 @@
                                         @change="toggleSelectAll"
                                     />
                                 </th>
-                                <th class="w-[42%] p-3 border-b border-b-divider sticky top-0 bg-surface font-medium text-heading-muted">{{ $msg("Name") }}</th>
-                                <th class="p-3 border-b border-b-divider sticky top-0 bg-surface font-medium text-heading-muted">{{ $msg("Type") }}</th>
-                                <th class="p-3 border-b border-b-divider sticky top-0 bg-surface font-medium text-heading-muted">{{ $msg("Size") }}</th>
-                                <th class="p-3 border-b border-b-divider sticky top-0 bg-surface font-medium text-heading-muted">{{ $msg("Modified") }}</th>
-                                <th class="p-3 border-b border-b-divider sticky top-0 bg-surface font-medium text-heading-muted" v-if="!readOnly">{{ $msg("Actions") }}</th>
+                                <th
+                                    class="sticky top-0 w-[42%] border-b border-b-divider bg-surface p-3
+                                        font-medium text-heading-muted"
+                                >
+                                    {{ $msg('Name') }}
+                                </th>
+                                <th
+                                    class="sticky top-0 border-b border-b-divider bg-surface p-3
+                                        font-medium text-heading-muted"
+                                >
+                                    {{ $msg('Type') }}
+                                </th>
+                                <th
+                                    class="sticky top-0 border-b border-b-divider bg-surface p-3
+                                        font-medium text-heading-muted"
+                                >
+                                    {{ $msg('Size') }}
+                                </th>
+                                <th
+                                    class="sticky top-0 border-b border-b-divider bg-surface p-3
+                                        font-medium text-heading-muted"
+                                >
+                                    {{ $msg('Modified') }}
+                                </th>
+                                <th
+                                    class="sticky top-0 border-b border-b-divider bg-surface p-3
+                                        font-medium text-heading-muted"
+                                    v-if="!readOnly"
+                                >
+                                    {{ $msg('Actions') }}
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr class="cursor-pointer hover:bg-surface-hover selected:bg-surface-hover"
+                            <tr
+                                class="cursor-pointer hover:bg-surface-hover selected:bg-surface-hover"
                                 v-for="item in paginatedItems"
                                 :key="item.id"
-                                :data-preview-id="item.id" tabindex="0" aria-keyshortcuts="Space"
+                                :data-preview-id="item.id"
+                                tabindex="0"
+                                aria-keyshortcuts="Space"
                                 :class="{ selected: selected.includes(item.id) }"
                                 @click="$emit('open', item)"
                                 @contextmenu.prevent.stop="contextMenu($event, item)"
                             >
-                                <td class="item-selection-cell p-3 border-b border-b-divider"
+                                <td
+                                    class="item-selection-cell border-b border-b-divider p-3"
                                     v-if="!readOnly"
                                     @click.stop
                                 >
@@ -90,25 +160,58 @@
                                         :disabled="busy"
                                     />
                                 </td>
-                                <td class="item-name-cell p-3 border-b border-b-divider">
-                                    <div class="item-name flex items-center gap-3 min-w-0">
-                                        <span class="item-icon grid place-items-center shrink-0 rounded-[10px] bg-accent/12 text-accent text-lg
-                                            size-[2.7rem]"><Icon :name="icon(item)" /></span>
-                                        <strong class="min-w-0 flex-1 truncate" :title="item.name">{{ item.name }}</strong>
+                                <td class="item-name-cell border-b border-b-divider p-3">
+                                    <div class="item-name flex min-w-0 items-center gap-3">
+                                        <span
+                                            class="item-icon grid size-[2.7rem] shrink-0
+                                                place-items-center rounded-[10px] bg-accent/12
+                                                text-lg text-accent"
+                                        >
+                                            <Icon :name="icon(item)"
+                                            />
+                                        </span>
+                                        <strong
+                                            class="min-w-0 flex-1 truncate"
+                                            :title="item.name"
+                                        >
+                                            {{ item.name }}
+                                        </strong>
                                     </div>
-                                <ItemTags :tags="item.tags" />
+                                    <ItemTags :tags="item.tags" />
                                 </td>
-                                <td :data-label='$msg("Type")' class="item-meta-cell p-3 border-b border-b-divider">{{ item.type }}</td>
-                                <td :data-label='$msg("Size")' class="item-meta-cell p-3 border-b border-b-divider">
+                                <td
+                                    :data-label="$msg('Type')"
+                                    class="item-meta-cell border-b border-b-divider p-3"
+                                >
+                                    {{ item.type }}
+                                </td>
+                                <td
+                                    :data-label="$msg('Size')"
+                                    class="item-meta-cell border-b border-b-divider p-3"
+                                >
                                     {{ item.type === 'folder' ? '—' : formatFileSize(item.size) }}
                                 </td>
-                                <td :data-label='$msg("Modified")' class="item-meta-cell p-3 border-b border-b-divider">{{ formatFileTime(item.updated_at ?? item.created_at) }}</td>
-                                <td class="item-actions-cell p-3 border-b border-b-divider"
+                                <td
+                                    :data-label="$msg('Modified')"
+                                    class="item-meta-cell border-b border-b-divider p-3"
+                                >
+                                    {{
+                                        formatFileTime(
+                                            item.updated_at ?? item.created_at
+                                        )
+                                    }}
+                                </td>
+                                <td
+                                    class="item-actions-cell border-b border-b-divider p-3"
                                     v-if="!readOnly"
                                     @click.stop
                                 >
                                     <ItemMenu
-                                        :ref="menu => setMenu(item.id, menu)"
+                                        :ref="
+                                            menu => {
+                                                return setMenu(item.id, menu)
+                                            }
+                                        "
                                         hideable
                                         @hide="$emit('action', 'hide', item)"
                                         :type="item.type"
@@ -132,11 +235,16 @@
                 </div>
             </template>
             <template #grid>
-                <ItemGrid class="group-[.is-read-only]/folder-browser:grid-cols-[repeat(auto-fill,_minmax(min(100%,_14rem),_1fr))]">
-                    <ItemGridCard :tags="item.tags"
+                <ItemGrid
+                    class="group-[.is-read-only]/folder-browser:grid-cols-[repeat(auto-fill,_minmax(min(100%,_14rem),_1fr))]"
+                >
+                    <ItemGridCard
+                        :tags="item.tags"
                         v-for="item in paginatedItems"
                         :key="item.id"
-                                :data-preview-id="item.id" tabindex="0" aria-keyshortcuts="Space"
+                        :data-preview-id="item.id"
+                        tabindex="0"
+                        aria-keyshortcuts="Space"
                         :title="item.name"
                         :icon="icon(item)"
                         :selected="selected.includes(item.id)"
@@ -157,13 +265,13 @@
                                 v-if="item.mime_type?.startsWith('image/')"
                                 :src="previewUrl(item)"
                                 :alt="item.name"
-                                class="item-preview object-cover size-full"
+                                class="item-preview size-full object-cover"
                                 loading="lazy"
                             />
                             <video
                                 v-else
                                 :src="previewUrl(item)"
-                                class="item-preview object-cover size-full"
+                                class="item-preview size-full object-cover"
                                 preload="metadata"
                                 muted
                                 playsinline
@@ -173,18 +281,26 @@
                             v-if="!readOnly"
                             #actions
                         >
-                            <label class="file-select flex items-center justify-center bg-selection-surface border border-selection-border
-                                rounded-full cursor-pointer size-8">
+                            <label
+                                class="file-select flex size-8 cursor-pointer items-center
+                                    justify-center rounded-full border border-selection-border
+                                    bg-selection-surface"
+                            >
                                 <input
                                     v-model="selected"
                                     type="checkbox"
-                                    class="item-checkbox file-checkbox m-0 accent-accent cursor-pointer size-[1.1rem]"
+                                    class="item-checkbox file-checkbox m-0 size-[1.1rem] cursor-pointer
+                                        accent-accent"
                                     :value="item.id"
                                     :disabled="busy"
                                 />
                             </label>
                             <ItemMenu
-                                :ref="menu => setMenu(item.id, menu)"
+                                :ref="
+                                    menu => {
+                                        return setMenu(item.id, menu)
+                                    }
+                                "
                                 hideable
                                 @hide="$emit('action', 'hide', item)"
                                 :type="item.type"
@@ -203,11 +319,15 @@
                             />
                         </template>
                         <template #metadata>
-                            <span class="min-w-0 first:shrink-0 truncate">{{
-                                item.type === 'folder' ? $msg('Folder') : formatFileSize(item.size)
-                            }}</span>
-                            &middot;
-                            <span class="min-w-0 first:shrink-0 truncate">{{ formatFileTime(item.created_at) }}</span>
+                            <span class="min-w-0 truncate first:shrink-0">
+                                {{
+                                    item.type === 'folder'
+                                        ? $msg('Folder')
+                                        : formatFileSize(item.size)
+                                }}
+                            </span> · <span class="min-w-0 truncate first:shrink-0">
+                                {{ formatFileTime(item.created_at) }}
+                            </span>
                         </template>
                     </ItemGridCard>
                 </ItemGrid>
@@ -227,7 +347,9 @@
             @delete="
                 $emit(
                     'deleteSelected',
-                    items.filter(item => selected.includes(item.id))
+                    items.filter(item => {
+                        return selected.includes(item.id)
+                    })
                 )
             "
             @moved="handleSelectionMoved"
@@ -251,7 +373,14 @@ const props = withDefaults(
         currentFolderId?: string | null
         previewUrl?: (item: LibraryItem) => string
     }>(),
-    { favoriteIds: () => [], pending: false, busy: false, readOnly: false }
+    {
+        favoriteIds: () => {
+            return []
+        },
+        pending: false,
+        busy: false,
+        readOnly: false
+    }
 )
 
 const emit = defineEmits<{
@@ -263,60 +392,104 @@ const emit = defineEmits<{
 
 const activeTag = ref('')
 const matchesTaggedSearch = (name: string, tags: string[] | undefined, value: string) => {
-    const query = value.trim().normalize('NFKC').toLowerCase(), values = tags ?? []
-    return (!activeTag.value || values.some(tag => tag.toLowerCase() === activeTag.value)) && (query.startsWith('#') ? values.some(tag => tag.toLowerCase() === query.slice(1)) : [name, ...values].some(text => text.toLowerCase().includes(query)))
+    const query = value.trim().normalize('NFKC').toLowerCase()
+    const values = tags ?? []
+    if (
+        activeTag.value &&
+        !values.some(tag => {
+            return tag.toLowerCase() === activeTag.value
+        })
+    ) {
+        return false
+    }
+    if (query.startsWith('#')) {
+        return values.some(tag => {
+            return tag.toLowerCase() === query.slice(1)
+        })
+    }
+    return [name, ...values].some(text => {
+        return text.toLowerCase().includes(query)
+    })
 }
 const search = ref('')
 const view = ref<'grid' | 'list'>('grid')
 const sort = ref<'newest' | 'oldest' | 'name-asc' | 'name-desc'>('newest')
 
-const filtered = computed(() =>
-    props.items.filter(item => matchesTaggedSearch(item.name, item.tags, search.value))
-)
+const filtered = computed(() => {
+    return props.items.filter(item => {
+        return matchesTaggedSearch(item.name, item.tags, search.value)
+    })
+})
 
 const { sortedItems } = useSort(
     filtered,
     sort,
-    item => item.name,
-    item => item.created_at
+    item => {
+        return item.name
+    },
+    item => {
+        return item.created_at
+    }
 )
 
-const perPage = computed(() => (view.value === 'list' ? 12 : 24))
+const perPage = computed(() => {
+    return view.value === 'list' ? 12 : 24
+})
 const { currentPage, totalPages, paginatedItems } = usePagination(sortedItems, perPage)
 const { selectedItems: selected, allSelected, toggleSelectAll } = useSelection(paginatedItems)
 
-const selectionItems = computed(() =>
-    props.items
-        .filter(item => selected.value.includes(item.id))
-        .map(item => ({ id: item.id, type: item.type }))
-)
+const selectionItems = computed(() => {
+    return props.items
+        .filter(item => {
+            return selected.value.includes(item.id)
+        })
+        .map(item => {
+            return {
+                id: item.id,
+                type: item.type
+            }
+        })
+})
 
 const handleSelectionMoved = () => {
     selected.value = []
     emit('moved')
 }
 
-const partiallySelected = computed(
-    () => !allSelected.value && paginatedItems.value.some(item => selected.value.includes(item.id))
-)
+const partiallySelected = computed(() => {
+    return (
+        !allSelected.value &&
+        paginatedItems.value.some(item => {
+            return selected.value.includes(item.id)
+        })
+    )
+})
 
 const menus = new Map<string, InstanceType<typeof ItemMenu>>()
 
 const setMenu = (id: string, menu: Element | ComponentPublicInstance | null) => {
-    if (menu) menus.set(id, menu as InstanceType<typeof ItemMenu>)
-    else menus.delete(id)
+    if (menu) {
+        menus.set(id, menu as InstanceType<typeof ItemMenu>)
+    } else {
+        menus.delete(id)
+    }
 }
 
 const contextMenu = (event: MouseEvent, item: LibraryItem) => {
-    if (!props.readOnly && !props.busy) menus.get(item.id)?.openAt(event.clientX, event.clientY)
+    if (!props.readOnly && !props.busy) {
+        menus.get(item.id)?.openAt(event.clientX, event.clientY)
+    }
 }
 
-const icon = (item: LibraryItem) =>
-    item.type === 'folder'
-        ? 'solar:folder-bold'
-        : item.type === 'note'
-          ? 'solar:notebook-bold'
-          : getFileIcon(item.mime_type ?? null, item.original_name)
+const icon = (item: LibraryItem) => {
+    if (item.type === 'folder') {
+        return 'solar:folder-bold'
+    } else if (item.type === 'note') {
+        return 'solar:notebook-bold'
+    } else {
+        return getFileIcon(item.mime_type ?? null, item.original_name)
+    }
+}
 
 watch([search, activeTag, sort, view], () => {
     currentPage.value = 1
@@ -325,46 +498,86 @@ watch(totalPages, total => {
     currentPage.value = Math.min(currentPage.value, Math.max(1, total))
 })
 watch(
-    () => props.items,
+    () => {
+        return props.items
+    },
     items => {
-        const available = new Set(items.map(item => item.id))
-        selected.value = selected.value.filter(id => available.has(id))
+        const available = new Set(
+            items.map(item => {
+                return item.id
+            })
+        )
+        selected.value = selected.value.filter(id => {
+            return available.has(id)
+        })
     }
 )
-watch(activeTag, () => { selected.value = []; currentPage.value = 1 })
+watch(activeTag, () => {
+    selected.value = []
+    currentPage.value = 1
+})
 </script>
 
 <style scoped>
-.folder-browser { container-type: inline-size; }
-.contents-heading-row { min-height: 2.5rem; }
+.folder-browser {
+    container-type: inline-size;
+}
+.contents-heading-row {
+    min-height: 2.5rem;
+}
 .contents-toolbar-top {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    gap: .75rem;
+    gap: 0.75rem;
 }
-.is-read-only .contents-toolbar-top { grid-template-columns: minmax(0, 1fr) auto; }
-.contents-display-controls { justify-self: end; }
+.is-read-only .contents-toolbar-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+.contents-display-controls {
+    justify-self: end;
+}
 .contents-search {
     flex: none;
     width: 100%;
     max-width: none;
     height: 2.75rem;
-    border-radius: .75rem;
+    border-radius: 0.75rem;
     background: var(--color-canvas);
 }
 @container (max-width: 44rem) {
-    .contents-heading-row { min-height: 1.5rem; }
-    .contents-toolbar-top { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
-    .contents-search { grid-column: 1 / -1; }
-    .is-read-only .contents-display-controls { grid-column: 1 / -1; }
+    .contents-heading-row {
+        min-height: 1.5rem;
+    }
+    .contents-toolbar-top {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.5rem;
+    }
+    .contents-search {
+        grid-column: 1 / -1;
+    }
+    .is-read-only .contents-display-controls {
+        grid-column: 1 / -1;
+    }
 }
 @container (max-width: 25rem) {
-    .contents-display-controls :deep(.sort-trigger) { padding-inline: .5rem; font-size: .75rem; }
-    .contents-display-controls :deep(.view-switcher) { width: 5.5rem; }
+    .contents-display-controls :deep(.sort-trigger) {
+        padding-inline: 0.5rem;
+        font-size: 0.75rem;
+    }
+    .contents-display-controls :deep(.view-switcher) {
+        width: 5.5rem;
+    }
 }
-.contents-actions :deep(button) { height: 2.5rem; min-height: 2.5rem; border-radius: .625rem; }
+.contents-actions :deep(button) {
+    height: 2.5rem;
+    min-height: 2.5rem;
+    border-radius: 0.625rem;
+}
 @media (pointer: coarse) {
-    .contents-actions :deep(button) { height: 2.75rem; min-height: 2.75rem; }
+    .contents-actions :deep(button) {
+        height: 2.75rem;
+        min-height: 2.75rem;
+    }
 }
 </style>

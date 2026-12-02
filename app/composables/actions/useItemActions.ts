@@ -5,14 +5,19 @@ export const useItemActions = () => {
     const isDownloading = ref(false)
 
     const moveItems = async (items: SelectionItem[], destinationId: string | null) => {
-        if (isMoving.value) return
+        if (isMoving.value) {
+            return
+        }
 
         isMoving.value = true
 
         try {
             return await $fetch('/api/items/move', {
                 method: 'POST',
-                body: { items, destinationId }
+                body: {
+                    items,
+                    destinationId
+                }
             })
         } finally {
             isMoving.value = false
@@ -20,14 +25,18 @@ export const useItemActions = () => {
     }
 
     const downloadItems = async (items: SelectionItem[]) => {
-        if (isDownloading.value || !items.length) return
+        if (isDownloading.value || !items.length) {
+            return
+        }
 
         isDownloading.value = true
 
         try {
             const data = await $fetch<Blob>('/api/items/download', {
                 method: 'POST',
-                body: { items },
+                body: {
+                    items
+                },
                 responseType: 'blob'
             })
 
@@ -41,16 +50,20 @@ export const useItemActions = () => {
                 link.click()
                 link.remove()
             } finally {
-                setTimeout(() => URL.revokeObjectURL(url), 1000)
+                setTimeout(() => {
+                    return URL.revokeObjectURL(url)
+                }, 1000)
             }
         } catch (error: any) {
             if (error.data instanceof Blob) {
-                let message = localize("Could not download the selected items.")
+                let message = localize('Could not download the selected items.')
 
                 try {
                     const body = JSON.parse(await error.data.text())
 
-                    if (typeof body.message === 'string') message = body.message
+                    if (typeof body.message === 'string') {
+                        message = body.message
+                    }
                 } catch {
                     /* Keep the download error readable when the response is not JSON. */
                 }
@@ -64,5 +77,10 @@ export const useItemActions = () => {
         }
     }
 
-    return { isMoving, isDownloading, moveItems, downloadItems }
+    return {
+        isMoving,
+        isDownloading,
+        moveItems,
+        downloadItems
+    }
 }

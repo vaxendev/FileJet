@@ -4,9 +4,21 @@ import { getFileScan } from '~~/server/utils/fileSecurity'
 import { throwError } from '~~/server/utils/error'
 
 export default defineEventHandler(async event => {
-    const userId = inboxOwner(event), fileId = inboxParam(event, 'fileId')
-    const file = await prisma.files.findFirst({ where: { id: fileId, user_id: userId }, select: { storage_key: true } })
-    if (!file) throwError(404, 'File not found.')
+    const userId = inboxOwner(event)
+    const fileId = inboxParam(event, 'fileId')
+
+    const file = await prisma.files.findFirst({
+        where: {
+            id: fileId,
+            user_id: userId
+        },
+        select: {
+            storage_key: true
+        }
+    })
+    if (!file) {
+        throwError(404, 'File not found.')
+    }
     setHeader(event, 'Cache-Control', 'no-store')
     return getFileScan(userId, file.storage_key)
 })

@@ -51,7 +51,9 @@
 
     .dropdown-enter-active,
     .dropdown-leave-active {
-        transition: opacity 120ms ease-out, translate 120ms ease-out;
+        transition:
+            opacity 120ms ease-out,
+            translate 120ms ease-out;
     }
 
     .dropdown-enter-from,
@@ -66,7 +68,9 @@
     .notice-leave-active,
     .toast-enter-active,
     .toast-leave-active {
-        transition: opacity 160ms ease-out, translate 160ms ease-out;
+        transition:
+            opacity 160ms ease-out,
+            translate 160ms ease-out;
     }
 
     .dock-enter-from,
@@ -120,7 +124,9 @@
 
     .file-card,
     .data-view tbody > tr {
-        transition: background-color 150ms ease-out, border-color 150ms ease-out;
+        transition:
+            background-color 150ms ease-out,
+            border-color 150ms ease-out;
     }
 }
 
@@ -147,7 +153,8 @@
 }
 
 @keyframes upload-pulse {
-    0%, 100% {
+    0%,
+    100% {
         opacity: 0.35;
     }
 

@@ -12,7 +12,9 @@ export default defineEventHandler(async event => {
 
         const session = getAuthSession(event)
 
-        if (!session) throwError(401, 'You need to be logged in.')
+        if (!session) {
+            throwError(401, 'You need to be logged in.')
+        }
 
         enforceRateLimit(event, `shared-remove:${session.userId}`, 10, 60 * 1000)
 
@@ -22,32 +24,65 @@ export default defineEventHandler(async event => {
             throwError(400, 'Select between 1 and 200 share links.')
         }
 
-        if (body.shareIds.some((id: unknown) => typeof id !== 'string' || !isUuid(id))) {
+        if (
+            body.shareIds.some((id: unknown) => {
+                return typeof id !== 'string' || !isUuid(id)
+            })
+        ) {
             throwError(400, 'Invalid share link ID.')
         }
 
-        const shareIds = [...new Set<string>(body.shareIds.map((id: string) => id.toLowerCase()))]
+        const shareIds = [
+            ...new Set<string>(
+                body.shareIds.map((id: string) => {
+                    return id.toLowerCase()
+                })
+            )
+        ]
 
         const deletedIds = await prisma.$transaction(async tx => {
-            const where = { user_id: session.userId, id: { in: shareIds } }
-            const shares = await tx.shared_items.findMany({ where, select: { id: true } })
+            const where = {
+                user_id: session.userId,
+                id: {
+                    in: shareIds
+                }
+            }
+            const shares = await tx.shared_items.findMany({
+                where,
+                select: {
+                    id: true
+                }
+            })
 
             if (shares.length !== shareIds.length) {
-                throwError(404, 'One or more selected share links no longer exist. Refresh and try again.')
+                throwError(
+                    404,
+                    'One or more selected share links no longer exist. Refresh and try again.'
+                )
             }
 
-            const result = await tx.shared_items.deleteMany({ where })
+            const result = await tx.shared_items.deleteMany({
+                where
+            })
 
             if (result.count !== shareIds.length) {
                 throwError(409, 'The selected links changed. Refresh and try again.')
             }
 
-            return shares.map(share => share.id)
+            return shares.map(share => {
+                return share.id
+            })
         })
 
-        return { success: true, deletedIds, deletedCount: deletedIds.length }
+        return {
+            success: true,
+            deletedIds,
+            deletedCount: deletedIds.length
+        }
     } catch (error: any) {
-        if (error.statusCode) throw error
+        if (error.statusCode) {
+            throw error
+        }
 
         throwError(500, 'Could not remove the selected share links.')
     }

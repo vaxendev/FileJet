@@ -17,12 +17,14 @@
     cursor: pointer;
 }
 
-.account-trigger:hover, .account-trigger.is-open {
+.account-trigger:hover,
+.account-trigger.is-open {
     background: var(--color-control);
     border-color: var(--color-control-border);
 }
 
-.account-trigger:focus-visible, .account-menu-item:focus-visible {
+.account-trigger:focus-visible,
+.account-menu-item:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: -2px;
 }
@@ -42,7 +44,8 @@
     letter-spacing: 0.02em;
 }
 
-.account-trigger-text, .account-identity-text {
+.account-trigger-text,
+.account-identity-text {
     display: flex;
     flex: 1;
     min-width: 0;
@@ -50,7 +53,8 @@
     gap: 0.25rem;
 }
 
-.account-trigger-text strong, .account-identity-text strong {
+.account-trigger-text strong,
+.account-identity-text strong {
     overflow: hidden;
     color: var(--color-foreground);
     font-size: 0.8125rem;
@@ -59,7 +63,8 @@
     white-space: nowrap;
 }
 
-.account-trigger-text > span, .account-identity-text > span {
+.account-trigger-text > span,
+.account-identity-text > span {
     overflow: hidden;
     color: var(--color-muted);
     font-size: 0.6875rem;
@@ -109,7 +114,9 @@
     border-radius: 16px;
     background: var(--color-surface);
     color: var(--color-foreground);
-    box-shadow: 0 16px 48px #0008, 0 2px 8px #0004;
+    box-shadow:
+        0 16px 48px #0008,
+        0 2px 8px #0004;
 }
 
 .account-popover:popover-open {
@@ -218,12 +225,14 @@
     color: var(--color-muted);
 }
 
-.account-menu-item:hover, .account-menu-item:focus-visible {
+.account-menu-item:hover,
+.account-menu-item:focus-visible {
     background: var(--color-raised);
     color: var(--color-foreground);
 }
 
-.account-menu-item:hover > .icon, .account-menu-item:focus-visible > .icon {
+.account-menu-item:hover > .icon,
+.account-menu-item:focus-visible > .icon {
     color: var(--color-accent);
 }
 
@@ -244,7 +253,8 @@
     color: inherit;
 }
 
-.account-logout:hover, .account-logout:focus-visible {
+.account-logout:hover,
+.account-logout:focus-visible {
     background: color-mix(in srgb, var(--color-danger) 8%, transparent);
     color: var(--color-danger-hover);
 }

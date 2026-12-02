@@ -2,14 +2,14 @@ import { safeStoragePath } from '~~/server/utils/fileSecurity'
 import { recordShareActivity } from '~~/server/utils/shareStatistics'
 import { claimShareDownload } from '~~/server/utils/shareLimits'
 import { throwError } from '~~/server/utils/error'
-import { getSharedTarget } from '../../../utils/sharedTarget'
-import { createFolderArchive } from '../../../utils/folderArchive'
-import { enforceRateLimit } from '../../../utils/rateLimit'
+import { getSharedTarget } from '~~/server/utils/sharedTarget'
+import { createFolderArchive } from '~~/server/utils/folderArchive'
+import { enforceRateLimit } from '~~/server/utils/rateLimit'
 
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
-import { prisma } from '../../../utils/prisma'
+import { prisma } from '~~/server/utils/prisma'
 
 export default defineEventHandler(async event => {
     const target = await getSharedTarget(event)
@@ -81,7 +81,9 @@ export default defineEventHandler(async event => {
     try {
         fileStat = await stat(filePath)
     } catch (error: any) {
-        if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error
+        if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') {
+            throw error
+        }
 
         throwError(404, 'File not found on disk', {
             statusMessage: 'File not found on disk'
@@ -109,6 +111,8 @@ export default defineEventHandler(async event => {
     })
 
     await recordShareActivity(event, sharedItem, 'download', target.id)
-    if (getMethod(event) === 'HEAD') return ''
+    if (getMethod(event) === 'HEAD') {
+        return ''
+    }
     return sendStream(event, createReadStream(filePath))
 })

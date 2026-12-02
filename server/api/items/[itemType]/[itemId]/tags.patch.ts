@@ -7,16 +7,52 @@ import { throwError } from '~~/server/utils/error'
 import { parseTags } from '~~/shared/utils/tags'
 export default defineEventHandler(async event => {
     assertShareOrigin(event)
-    const userId = inboxOwner(event), id = inboxParam(event, 'itemId'), type = getRouterParam(event, 'itemType')
-    if (!['file', 'folder', 'note'].includes(type ?? '')) throwError(400, 'Invalid item type.')
+    const userId = inboxOwner(event)
+    const id = inboxParam(event, 'itemId')
+    const type = getRouterParam(event, 'itemType')
+
+    if (!['file', 'folder', 'note'].includes(type ?? '')) {
+        throwError(400, 'Invalid item type.')
+    }
     enforceRateLimit(event, `tags:${userId}`, 60, 60000)
     let tags: string[]
-    try { tags = parseTags((await readShareBody(event)).tags) } catch (error) { throwError(400, (error as Error).message) }
+    try {
+        tags = parseTags((await readShareBody(event)).tags)
+    } catch (error) {
+        throwError(400, (error as Error).message)
+    }
     await prisma.$transaction(async tx => {
         await lockStorageUser(tx, userId)
-        const where = { id, user_id: userId }, data = { tags }
-        const result = type === 'file' ? await tx.files.updateMany({ where, data }) : type === 'folder' ? await tx.folders.updateMany({ where, data }) : await tx.notes.updateMany({ where, data })
-        if (result.count !== 1) throwError(404, 'Item not found.')
+        const where = {
+            id,
+            user_id: userId
+        }
+        const data = {
+            tags
+        }
+
+        let result
+        if (type === 'file') {
+            result = await tx.files.updateMany({
+                where,
+                data
+            })
+        } else if (type === 'folder') {
+            result = await tx.folders.updateMany({
+                where,
+                data
+            })
+        } else {
+            result = await tx.notes.updateMany({
+                where,
+                data
+            })
+        }
+        if (result.count !== 1) {
+            throwError(404, 'Item not found.')
+        }
     })
-    return { tags }
+    return {
+        tags
+    }
 })

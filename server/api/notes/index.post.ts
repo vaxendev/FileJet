@@ -62,7 +62,9 @@ export default defineEventHandler(async event => {
             }
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         console.log('Note creation error:', err)
 

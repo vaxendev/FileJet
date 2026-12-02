@@ -3,48 +3,84 @@ import type { NuxtError } from '#app'
 import NuxtErrorPage from '#app/components/nuxt-error-page.vue'
 import BrandMark from '~/components/ui/BrandMark.vue'
 
-const props = defineProps<{ error: NuxtError }>()
+const props = defineProps<{
+    error: NuxtError
+}>()
 const currentUser = useAuthUser()
-const isNotFound = computed(() => props.error.statusCode === 404)
-const heading = computed(() => localize('Page not found'))
+const isNotFound = computed(() => {
+    return props.error.statusCode === 404
+})
+const heading = computed(() => {
+    return localize('Page not found')
+})
 
-useHead(() => isNotFound.value ? { title: `${heading.value} · FileJet` } : {})
+useHead(() => {
+    return isNotFound.value
+        ? {
+              title: `${heading.value} · FileJet`
+          }
+        : {}
+})
 </script>
 
 <template>
-    <main v-if="isNotFound" class="not-found" aria-labelledby="not-found-title">
+    <main
+        v-if="isNotFound"
+        class="not-found"
+        aria-labelledby="not-found-title"
+    >
         <section class="not-found-card">
             <div class="not-found-content">
                 <div class="not-found-brand">
                     <BrandMark />
-                    <span>FileJet</span>
+                    <span>
+                        FileJet
+                    </span>
                 </div>
-
-                <h1 id="not-found-title">{{ heading }}</h1>
-                <p>{{ $msg('This address may have changed, or the page may have been removed.') }}</p>
-
+                <h1 id="not-found-title">
+                    {{ heading }}
+                </h1>
+                <p>
+                    {{
+                        $msg(
+                            'This address may have changed, or the page may have been removed.'
+                        )
+                    }}
+                </p>
                 <NuxtLink
                     class="not-found-link"
                     :to="currentUser ? '/home' : '/login'"
                     external
                 >
                     {{ currentUser ? $msg('Go to dashboard') : $msg('Go to login') }}
-                    <Icon name="solar:arrow-right-linear" aria-hidden="true" />
+                    <Icon
+                        name="solar:arrow-right-linear"
+                        aria-hidden="true"
+                    />
                 </NuxtLink>
             </div>
-
-            <div class="not-found-art" aria-hidden="true">
+            <div
+                class="not-found-art"
+                aria-hidden="true"
+            >
                 <div class="not-found-code">
-                    <span>4</span>
+                    <span>
+                        4
+                    </span>
                     <span class="not-found-zero">
                         <Icon name="solar:folder-with-files-linear" />
                     </span>
-                    <span>4</span>
+                    <span>
+                        4
+                    </span>
                 </div>
             </div>
         </section>
     </main>
-    <NuxtErrorPage v-else :error="error" />
+    <NuxtErrorPage
+        v-else
+        :error="error"
+    />
 </template>
 
 <style scoped>
@@ -124,7 +160,11 @@ useHead(() => isNotFound.value ? { title: `${heading.value} · FileJet` } : {})
     place-items: center;
     border-inline-start: 1px solid var(--color-control-border);
     background:
-        radial-gradient(ellipse at center, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 70%),
+        radial-gradient(
+            ellipse at center,
+            color-mix(in srgb, var(--color-accent) 18%, transparent),
+            transparent 70%
+        ),
         repeating-linear-gradient(0deg, transparent 0 31px, var(--color-divider) 31px 32px),
         repeating-linear-gradient(90deg, transparent 0 31px, var(--color-divider) 31px 32px),
         var(--color-canvas);

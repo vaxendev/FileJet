@@ -1,0 +1,24 @@
+node_modules/
+.git/
+.nuxt/
+.output/
+.cache/
+.vercel/
+dist/
+storage/
+src/generated/
+shared/generated/
+public/filejet-offline/locales/
+prisma/migrations/
+prisma/schema.prisma
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+.env
+.env.local
+.env.*.local
+*.backup
+# Çeviri verileri biçimsel refactor için yeniden yazılmaz.
+i18n/locales/

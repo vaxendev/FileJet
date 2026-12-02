@@ -7,7 +7,12 @@
         :aria-label="placeholder || $msg('Search')"
         :model-value="modelValue"
         :placeholder="placeholder || $msg('Search...')"
-        :ui="{ base: 'h-10 rounded-lg bg-surface ring-divider max-mobile:h-11 pointer-coarse:h-11', leadingIcon: 'text-muted' }"
+        :ui="
+            {
+                base: 'h-10 rounded-lg bg-surface ring-divider max-mobile:h-11 pointer-coarse:h-11',
+                leadingIcon: 'text-muted'
+            }
+        "
         @update:model-value="emit('update:modelValue', String($event ?? ''))"
     />
 </template>

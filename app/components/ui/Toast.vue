@@ -1,36 +1,42 @@
 <template>
     <div
         v-if="show"
-        class="toast group/toast relative pointer-events-auto flex-none flex items-center border z-9999
-            is-error:bg-danger-surface is-error:border-danger-border is-error:text-danger-content"
-        :class="[
-            type,
-            { 'toast--trash-inline': actionVariant === 'trash-undo' },
-            actionVariant === 'trash-undo'
-                ? 'flex-nowrap gap-4 w-100 max-w-[calc(100vw_-_2rem)] min-h-16 px-4 py-3.5 bg-toast-surface border-toast-border rounded-lg shadow-none text-content'
-                : 'gap-[0.6rem] w-max max-w-[min(28rem,_calc(100vw_-_2rem))] px-4 py-3 bg-info-surface border-info-border rounded-3xl shadow-[0_0.25rem_1rem_#00000026] text-info-content'
-        ]"
+        class="toast group/toast pointer-events-auto relative z-9999 flex flex-none items-center border
+            is-error:border-danger-border is-error:bg-danger-surface is-error:text-danger-content"
+        :class="
+            [
+                type,
+                { 'toast--trash-inline': actionVariant === 'trash-undo' },
+                actionVariant === 'trash-undo'
+                    ? 'min-h-16 w-100 max-w-[calc(100vw_-_2rem)] flex-nowrap gap-4 rounded-lg border-toast-border bg-toast-surface px-4 py-3.5 text-content shadow-none'
+                    : 'w-max max-w-[min(28rem,_calc(100vw_-_2rem))] gap-[0.6rem] rounded-3xl border-info-border bg-info-surface px-4 py-3 text-info-content shadow-[0_0.25rem_1rem_#00000026]'
+            ]
+        "
     >
         <template v-if="actionVariant === 'trash-undo'">
-            <span class="trash-toast-message flex-auto min-w-0 text-content text-sm font-normal leading-normal truncate">{{ $msg(message) }}</span>
-
-            <div class="trash-toast-controls flex-none flex flex-nowrap items-center gap-3.5">
+            <span
+                class="trash-toast-message min-w-0 flex-auto truncate text-sm leading-normal font-normal
+                    text-content"
+            >
+                {{ $msg(message) }}
+            </span>
+            <div class="trash-toast-controls flex flex-none flex-nowrap items-center gap-3.5">
                 <button
                     v-if="actionLabel"
                     type="button"
-                    class="trash-toast-undo flex-none inline-flex items-center justify-center min-h-7 py-1 px-3.5 border
-                        border-control-border rounded-full bg-transparent text-content text-sm font-normal leading-tight
-                        whitespace-nowrap cursor-pointer hover:enabled:bg-raised disabled:opacity-65 disabled:cursor-wait"
+                    class="trash-toast-undo inline-flex min-h-7 flex-none cursor-pointer items-center
+                        justify-center rounded-full border border-control-border bg-transparent
+                        px-3.5 py-1 text-sm leading-tight font-normal whitespace-nowrap text-content
+                        hover:enabled:bg-raised disabled:cursor-wait disabled:opacity-65"
                     :disabled="pending"
                     @click="$emit('action')"
                 >
                     {{ pending ? $msg('Restoring...') : $msg(actionLabel) }}
                 </button>
-
                 <button
                     type="button"
-                    class="trash-toast-close flex-none inline-flex items-center justify-center p-0 border-0 bg-transparent
-                        text-muted cursor-pointer hover:text-content size-5"
+                    class="trash-toast-close inline-flex size-5 flex-none cursor-pointer items-center
+                        justify-center border-0 bg-transparent p-0 text-muted hover:text-content"
                     @click="$emit('close')"
                 >
                     <svg
@@ -49,23 +55,23 @@
                 </button>
             </div>
         </template>
-
         <template v-else>
             <Icon
                 class="toast-icon flex-none text-info-content group-[.error]/toast:text-danger"
-                :name="
-                    type === 'error' ? 'solar:close-circle-linear' : 'solar:check-circle-linear'
-                "
+                :name="type === 'error' ? 'solar:close-circle-linear' : 'solar:check-circle-linear'"
                 size="1rem"
             />
-
-            <span class="toast-message min-w-0 text-[0.8rem] leading-normal whitespace-pre-line wrap-anywhere">{{ $msg(message) }}</span>
-
+            <span
+                class="toast-message min-w-0 text-[0.8rem] leading-normal wrap-anywhere
+                    whitespace-pre-line"
+                >{{ $msg(message) }}</span
+            >
             <button
                 v-if="actionLabel"
                 type="button"
-                class="toast-action flex-none ml-3 py-1 px-0 border-0 bg-transparent text-inherit text-[0.8rem]
-                    font-semibold cursor-pointer hover:enabled:underline disabled:opacity-65 disabled:cursor-wait"
+                class="toast-action ml-3 flex-none cursor-pointer border-0 bg-transparent px-0 py-1
+                    text-[0.8rem] font-semibold text-inherit hover:enabled:underline
+                    disabled:cursor-wait disabled:opacity-65"
                 :disabled="pending"
                 @click="$emit('action')"
             >
@@ -85,8 +91,16 @@ withDefaults(
         actionVariant?: 'trash-undo' | null
         pending?: boolean
     }>(),
-    { type: 'success', actionLabel: null, actionVariant: null, pending: false }
+    {
+        type: 'success',
+        actionLabel: null,
+        actionVariant: null,
+        pending: false
+    }
 )
 
-defineEmits<{ action: []; close: [] }>()
+defineEmits<{
+    action: []
+    close: []
+}>()
 </script>

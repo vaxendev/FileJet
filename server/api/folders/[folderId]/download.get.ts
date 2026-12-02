@@ -1,17 +1,20 @@
 import { throwError } from '~~/server/utils/error'
-import { getAuthSession } from '../../../utils/auth'
-import { isUuid } from '../../../utils/validation'
-import { createFolderArchive } from '../../../utils/folderArchive'
+import { getAuthSession } from '~~/server/utils/auth'
+import { isUuid } from '~~/server/utils/validation'
+import { createFolderArchive } from '~~/server/utils/folderArchive'
 
 export default defineEventHandler(async event => {
     const session = getAuthSession(event)
 
-    if (!session) throwError(401, 'You need to be logged in.')
+    if (!session) {
+        throwError(401, 'You need to be logged in.')
+    }
 
     const folderId = getRouterParam(event, 'folderId')
 
-    if (!folderId || !isUuid(folderId))
+    if (!folderId || !isUuid(folderId)) {
         throwError(400, 'Invalid folder ID.')
+    }
 
     enforceRateLimit(event, 'folders-download:' + session.userId, 10, 60000)
 
@@ -27,7 +30,9 @@ export default defineEventHandler(async event => {
 
         return archive.data
     } catch (error: any) {
-        if (error.statusCode) throw error
+        if (error.statusCode) {
+            throw error
+        }
 
         if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
             throwError(404, 'A stored file is missing.')

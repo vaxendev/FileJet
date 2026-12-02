@@ -1,43 +1,46 @@
 <template>
     <div
         v-if="totalPages > 0"
-        :aria-label='$msg("Pagination")'
-        class="pagination h-14 shrink-0 flex items-center justify-center gap-1 bg-surface border border-divider
-            border-t-0 rounded-bl-panel rounded-br-panel grid-pagination:bg-transparent grid-pagination:border-0
-            grid-pagination:rounded-none grid-pagination:mt-3"
+        :aria-label="$msg('Pagination')"
+        class="pagination flex h-14 shrink-0 items-center justify-center gap-1 rounded-br-panel
+            rounded-bl-panel border border-t-0 border-divider bg-surface grid-pagination:mt-3
+            grid-pagination:rounded-none grid-pagination:border-0 grid-pagination:bg-transparent"
         :class="{ 'grid-pagination': viewMode === 'grid' }"
     >
         <button
             type="button"
-            class="page-button flex items-center justify-center bg-transparent text-label border border-divider
-                rounded-lg cursor-pointer text-sm font-medium leading-normal hover:enabled:bg-raised
-                hover:enabled:text-foreground disabled:opacity-35 disabled:cursor-not-allowed size-[2.2rem]"
-            :aria-label='$msg("Previous page")'
+            class="page-button flex size-[2.2rem] cursor-pointer items-center justify-center rounded-lg
+                border border-divider bg-transparent text-sm leading-normal font-medium text-label
+                hover:enabled:bg-raised hover:enabled:text-foreground disabled:cursor-not-allowed
+                disabled:opacity-35"
+            :aria-label="$msg('Previous page')"
             :disabled="modelValue === 1"
             @click="previousPage"
         >
-            <Icon class="block text-lg shrink-0 size-4.5" name="solar:alt-arrow-left-linear" />
+            <Icon
+                class="block size-4.5 shrink-0 text-lg"
+                name="solar:alt-arrow-left-linear"
+            />
         </button>
-
         <template
             v-for="(page, index) in visiblePages"
             :key="index"
         >
             <span
                 v-if="page === '...'"
-                class="page-dots text-muted py-0 px-[0.3rem]"
+                class="page-dots px-[0.3rem] py-0 text-muted"
             >
                 ...
             </span>
-
             <button
                 v-else
                 type="button"
-                class="page-button flex items-center justify-center bg-transparent text-label border border-divider
-                    rounded-lg cursor-pointer text-sm font-medium leading-normal hover:enabled:bg-raised
-                    hover:enabled:text-foreground is-active:bg-primary is-active:text-on-primary
-                    is-active:border-primary disabled:opacity-35 disabled:cursor-not-allowed size-[2.2rem]
-                    is-active:hover:bg-primary is-active:hover:text-on-primary"
+                class="page-button flex size-[2.2rem] cursor-pointer items-center justify-center
+                    rounded-lg border border-divider bg-transparent text-sm leading-normal
+                    font-medium text-label hover:enabled:bg-raised hover:enabled:text-foreground
+                    disabled:cursor-not-allowed disabled:opacity-35 is-active:border-primary
+                    is-active:bg-primary is-active:text-on-primary is-active:hover:bg-primary
+                    is-active:hover:text-on-primary"
                 :class="{ active: modelValue === page }"
                 :aria-current="modelValue === page ? 'page' : undefined"
                 :aria-label="$msg('Page {p0}', { p0: page })"
@@ -46,17 +49,20 @@
                 {{ page }}
             </button>
         </template>
-
         <button
             type="button"
-            class="page-button flex items-center justify-center bg-transparent text-label border border-divider
-                rounded-lg cursor-pointer text-sm font-medium leading-normal hover:enabled:bg-raised
-                hover:enabled:text-foreground disabled:opacity-35 disabled:cursor-not-allowed size-[2.2rem]"
-            :aria-label='$msg("Next page")'
+            class="page-button flex size-[2.2rem] cursor-pointer items-center justify-center rounded-lg
+                border border-divider bg-transparent text-sm leading-normal font-medium text-label
+                hover:enabled:bg-raised hover:enabled:text-foreground disabled:cursor-not-allowed
+                disabled:opacity-35"
+            :aria-label="$msg('Next page')"
             :disabled="modelValue === totalPages"
             @click="nextPage"
         >
-            <Icon class="block text-lg shrink-0 size-4.5" name="solar:alt-arrow-right-linear" />
+            <Icon
+                class="block size-4.5 shrink-0 text-lg"
+                name="solar:alt-arrow-right-linear"
+            />
         </button>
     </div>
 </template>
@@ -82,7 +88,14 @@ const visiblePages = computed(() => {
     const current = props.modelValue
 
     if (total <= 4) {
-        return Array.from({ length: total }, (_, i) => i + 1)
+        return Array.from(
+            {
+                length: total
+            },
+            (_, i) => {
+                return i + 1
+            }
+        )
     }
 
     if (current <= 3) {

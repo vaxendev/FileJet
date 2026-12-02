@@ -20,40 +20,53 @@ interface ToastEntry {
     expiresAt: number
 }
 
-const toastRuntimes = new WeakMap<
-    object,
-    {
-        actions: Map<string, () => Promise<void>>
-        timers: Map<string, ReturnType<typeof setTimeout>>
-    }
->()
+interface ToastRuntime {
+    actions: Map<string, () => Promise<void>>
+    timers: Map<string, ReturnType<typeof setTimeout>>
+}
+
+const toastRuntimes = new WeakMap<object, ToastRuntime>()
 
 export const useToast = () => {
     const app = useNuxtApp()
     const notificationOwner = useAuthUser().value?.id ?? null
     const { addNotification } = useNotifications()
-    const toasts = useState<ToastEntry[]>('toasts', () => [])
+    const toasts = useState<ToastEntry[]>('toasts', () => {
+        return []
+    })
 
-    if (!toastRuntimes.has(app)) {
-        toastRuntimes.set(app, { actions: new Map(), timers: new Map() })
+    const runtime: ToastRuntime = toastRuntimes.get(app) ?? {
+        actions: new Map(),
+        timers: new Map()
     }
 
-    const runtime = toastRuntimes.get(app)!
+    if (!toastRuntimes.has(app)) {
+        toastRuntimes.set(app, runtime)
+    }
 
     const closeToast = (id: string) => {
         clearTimeout(runtime.timers.get(id))
         runtime.timers.delete(id)
         runtime.actions.delete(id)
-        toasts.value = toasts.value.filter(toast => toast.id !== id)
+        toasts.value = toasts.value.filter(toast => {
+            return toast.id !== id
+        })
     }
 
     const schedule = (toast: ToastEntry) => {
-        if (!import.meta.client) return
+        if (!import.meta.client) {
+            return
+        }
 
         clearTimeout(runtime.timers.get(toast.id))
         runtime.timers.set(
             toast.id,
-            setTimeout(() => closeToast(toast.id), Math.max(0, toast.expiresAt - Date.now()))
+            setTimeout(
+                () => {
+                    return closeToast(toast.id)
+                },
+                Math.max(0, toast.expiresAt - Date.now())
+            )
         )
     }
 
@@ -68,24 +81,47 @@ export const useToast = () => {
             expiresAt: Date.now() + (options.duration ?? 3000)
         }
 
-        if (options.action) runtime.actions.set(toast.id, options.action.run)
+        if (options.action) {
+            runtime.actions.set(toast.id, options.action.run)
+        }
 
         toasts.value.push(toast)
         schedule(toast)
 
-        if (import.meta.client && notificationOwner && options.notification !== false && (type === 'error' || options.notification)) {
-            const details = options.notification || { get title() { return localize("Something needs attention") }, category: 'activity' as const }
-            addNotification({ ...details, message, kind: type }, notificationOwner)
+        if (
+            import.meta.client &&
+            notificationOwner &&
+            options.notification !== false &&
+            (type === 'error' || options.notification)
+        ) {
+            const details = options.notification || {
+                get title() {
+                    return localize('Something needs attention')
+                },
+                category: 'activity' as const
+            }
+            addNotification(
+                {
+                    ...details,
+                    message,
+                    kind: type
+                },
+                notificationOwner
+            )
         }
 
         return toast.id
     }
 
     const runToastAction = async (id: string) => {
-        const toast = toasts.value.find(item => item.id === id)
+        const toast = toasts.value.find(item => {
+            return item.id === id
+        })
         const action = runtime.actions.get(id)
 
-        if (!toast || toast.pending || !action) return
+        if (!toast || toast.pending || !action) {
+            return
+        }
 
         if (Date.now() >= toast.expiresAt) {
             closeToast(id)
@@ -102,7 +138,7 @@ export const useToast = () => {
         } catch (error: any) {
             toast.pending = false
             openToast(
-                resolveApiError(error, localize("The action could not be completed.")),
+                resolveApiError(error, localize('The action could not be completed.')),
                 'error'
             )
             schedule(toast)
@@ -113,13 +149,21 @@ export const useToast = () => {
         toasts.value.forEach(schedule)
     }
 
-    const latestToast = computed(() => toasts.value.at(-1))
+    const latestToast = computed(() => {
+        return toasts.value.at(-1)
+    })
 
     return {
         toasts,
-        toastMessage: computed(() => latestToast.value?.message ?? ''),
-        toastType: computed(() => latestToast.value?.type ?? 'success'),
-        showToast: computed(() => toasts.value.length > 0),
+        toastMessage: computed(() => {
+            return latestToast.value?.message ?? ''
+        }),
+        toastType: computed(() => {
+            return latestToast.value?.type ?? 'success'
+        }),
+        showToast: computed(() => {
+            return toasts.value.length > 0
+        }),
         openToast,
         closeToast,
         runToastAction,

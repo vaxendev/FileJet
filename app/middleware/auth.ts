@@ -3,7 +3,9 @@ export default defineNuxtRouteMiddleware(async () => {
     const authLoaded = useAuthLoaded()
 
     while (!authLoaded.value) {
-        await new Promise(resolve => setTimeout(resolve, 10))
+        await new Promise(resolve => {
+            return setTimeout(resolve, 10)
+        })
     }
 
     if (!currentUser.value) {

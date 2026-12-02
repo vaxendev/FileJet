@@ -52,7 +52,9 @@ export default defineEventHandler(async event => {
             success: true
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'An error occurred while removing from favorites.')
     }

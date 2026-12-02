@@ -9,7 +9,11 @@ export function resolveTrashStoragePath(userId: string, storageKey: string | nul
 
     const parts = storageKey.split('/')
 
-    if (parts.some(part => !part || part === '.' || part === '..' || part.includes(':'))) {
+    if (
+        parts.some(part => {
+            return !part || part === '.' || part === '..' || part.includes(':')
+        })
+    ) {
         throwError(409, 'Invalid storage key.')
     }
 
@@ -19,9 +23,10 @@ export function resolveTrashStoragePath(userId: string, storageKey: string | nul
     }
 
     const ownerRoot = resolve(process.cwd(), 'storage', userId)
-    const filePath = parts.length === 1
-        ? resolve(ownerRoot, storageKey)
-        : resolve(process.cwd(), 'storage', storageKey)
+    const filePath =
+        parts.length === 1
+            ? resolve(ownerRoot, storageKey)
+            : resolve(process.cwd(), 'storage', storageKey)
 
     if (!filePath.startsWith(ownerRoot + sep)) {
         throwError(409, 'Invalid storage key.')

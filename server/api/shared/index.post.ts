@@ -1,12 +1,12 @@
-import { readShareBody } from '../../utils/shareBody'
-import { parseShareSettings } from '../../utils/shareSettings'
-import { assertShareOrigin, shareState } from '../../utils/shares'
+import { readShareBody } from '~~/server/utils/shareBody'
+import { parseShareSettings } from '~~/server/utils/shareSettings'
+import { assertShareOrigin, shareState } from '~~/server/utils/shares'
 import { randomUUID } from 'node:crypto'
 import { prisma } from '~~/server/utils/prisma'
 import { getAuthSession } from '~~/server/utils/auth'
 import { throwError } from '~~/server/utils/error'
 import { isUuid } from '~~/server/utils/validation'
-import { requireVisibleShareTarget } from '../../utils/hiddenItems'
+import { requireVisibleShareTarget } from '~~/server/utils/hiddenItems'
 
 export default defineEventHandler(async event => {
     try {
@@ -56,7 +56,9 @@ export default defineEventHandler(async event => {
                 event,
                 Object.keys(settings).length
                     ? await prisma.shared_items.update({
-                          where: { id: existing.id },
+                          where: {
+                              id: existing.id
+                          },
                           data: settings
                       })
                     : existing
@@ -81,7 +83,9 @@ export default defineEventHandler(async event => {
                         if (existing) {
                             return Object.keys(settings).length
                                 ? await tx.shared_items.update({
-                                      where: { id: existing.id },
+                                      where: {
+                                          id: existing.id
+                                      },
                                       data: settings
                                   })
                                 : existing
@@ -117,7 +121,9 @@ export default defineEventHandler(async event => {
 
                 return shareState(event, result)
             } catch (err: any) {
-                if (err.statusCode) throw err
+                if (err.statusCode) {
+                    throw err
+                }
 
                 if (err.code === 'P2002') {
                     const existing = await prisma.shared_items.findFirst({
@@ -133,7 +139,9 @@ export default defineEventHandler(async event => {
                             event,
                             Object.keys(settings).length
                                 ? await prisma.shared_items.update({
-                                      where: { id: existing.id },
+                                      where: {
+                                          id: existing.id
+                                      },
                                       data: settings
                                   })
                                 : existing
@@ -155,7 +163,9 @@ export default defineEventHandler(async event => {
 
         throwError(500, 'Could not create the share link.')
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'An error occurred while creating the share link.')
     }

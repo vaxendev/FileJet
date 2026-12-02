@@ -10,20 +10,38 @@ export const useFolderActions = () => {
     const activeUploads = ref(0)
     const activeDeletes = ref(0)
 
-    const uploads = reactive(new Map<symbol, { loaded: number; total: number | null }>())
+    const uploads = reactive(
+        new Map<
+            symbol,
+            {
+                loaded: number
+                total: number | null
+            }
+        >()
+    )
 
-    const isLoading = computed(() => activeRequests.value > 0)
-    const isUploading = computed(() => activeUploads.value > 0)
-    const isDeleting = computed(() => activeDeletes.value > 0)
+    const isLoading = computed(() => {
+        return activeRequests.value > 0
+    })
+    const isUploading = computed(() => {
+        return activeUploads.value > 0
+    })
+    const isDeleting = computed(() => {
+        return activeDeletes.value > 0
+    })
 
     const uploadProgress = computed(() => {
-        if (activeUploads.value === 0) return null
+        if (activeUploads.value === 0) {
+            return null
+        }
 
         let loaded = 0
         let total = 0
 
         for (const upload of uploads.values()) {
-            if (upload.total === null) return null
+            if (upload.total === null) {
+                return null
+            }
 
             loaded += upload.loaded
             total += upload.total
@@ -80,21 +98,41 @@ export const useFolderActions = () => {
                 ? await getFolderFiles(input)
                 : Array.from(input as FileList | File[])
 
-        if (files.length === 0)
-            throw new Error(localize("This folder is empty. Use New Folder to create an empty folder."))
+        if (files.length === 0) {
+            throw new Error(
+                localize('This folder is empty. Use New Folder to create an empty folder.')
+            )
+        }
 
         const uploadId = Symbol()
 
-        uploads.set(uploadId, { loaded: 0, total: null })
+        uploads.set(uploadId, {
+            loaded: 0,
+            total: null
+        })
         activeUploads.value++
         startLoading()
 
         try {
-            if (!user.value) await fetchUser()
-            if (!user.value) throw new Error(localize("You need to be logged in."))
+            if (!user.value) {
+                await fetchUser()
+            }
+            if (!user.value) {
+                throw new Error(localize('You need to be logged in.'))
+            }
             await uploadResumably(files, {
-                kind: 'folders', folderId: parentFolderId, scope: user.value.id, get label() { return localize("Folder") },
-                onProgress: (loaded, total) => uploads.set(uploadId, { loaded, total })
+                kind: 'folders',
+                folderId: parentFolderId,
+                scope: user.value.id,
+                get label() {
+                    return localize('Folder')
+                },
+                onProgress: (loaded, total) => {
+                    return uploads.set(uploadId, {
+                        loaded,
+                        total
+                    })
+                }
             })
             await onSuccess?.()
         } finally {
@@ -116,8 +154,14 @@ export const useFolderActions = () => {
         try {
             return await $fetch('/api/folders', {
                 method: 'POST',
-                query: parentFolderId ? { folderId: parentFolderId } : undefined,
-                body: { name }
+                query: parentFolderId
+                    ? {
+                          folderId: parentFolderId
+                      }
+                    : undefined,
+                body: {
+                    name
+                }
             })
         } finally {
             stopLoading()
@@ -142,7 +186,9 @@ export const useFolderActions = () => {
 
             await syncTrash()
 
-            if (options.notify !== false) notifyTrashed(result, 'folder')
+            if (options.notify !== false) {
+                notifyTrashed(result, 'folder')
+            }
 
             await onSuccess?.()
 
@@ -179,7 +225,9 @@ export const useFolderActions = () => {
 
             await syncTrash()
 
-            if (options.notify !== false) notifyTrashed(result, 'folder', true)
+            if (options.notify !== false) {
+                notifyTrashed(result, 'folder', true)
+            }
 
             return result
         } finally {

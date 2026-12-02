@@ -6,13 +6,31 @@ export default defineNuxtPlugin({
     dependsOn: ['i18n:plugin'],
     async setup(app) {
         const preference = useCookie<FileJetLocale>(LOCALE_COOKIE, {
-            default: () => 'en', path: '/', maxAge: 365 * 86400, sameSite: 'lax'
+            default: () => {
+                return 'en'
+            },
+            path: '/',
+            maxAge: 365 * 86400,
+            sameSite: 'lax'
         })
         const locale = app.$i18n.locale
         const initial = normalizeLocale(preference.value)
-        useHead(() => ({ htmlAttrs: { lang: locale.value } }))
-        watch(locale, value => { preference.value = normalizeLocale(value) })
+        useHead(() => {
+            return {
+                htmlAttrs: {
+                    lang: locale.value
+                }
+            }
+        })
+        watch(locale, value => {
+            preference.value = normalizeLocale(value)
+        })
         await app.$i18n.setLocale(initial)
-        return { provide: { msg: localize, countMsg: localizeCount } }
+        return {
+            provide: {
+                msg: localize,
+                countMsg: localizeCount
+            }
+        }
     }
 })

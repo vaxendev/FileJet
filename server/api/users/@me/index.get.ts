@@ -39,7 +39,9 @@ export default defineEventHandler(async event => {
             createdAt: user.created_at
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'Failed to fetch user information.')
     }

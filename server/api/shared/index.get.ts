@@ -1,4 +1,4 @@
-import { requireOwnedShareItem, shareState } from '../../utils/shares'
+import { requireOwnedShareItem, shareState } from '~~/server/utils/shares'
 import { prisma } from '~~/server/utils/prisma'
 import { getAuthSession } from '~~/server/utils/auth'
 import { throwError } from '~~/server/utils/error'
@@ -39,7 +39,9 @@ export default defineEventHandler(async event => {
 
         return shareState(event, sharedItem)
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         throwError(500, 'An error occurred while getting the share link.')
     }

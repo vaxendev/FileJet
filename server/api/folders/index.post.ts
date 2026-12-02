@@ -1,10 +1,10 @@
 import { scanUploadParts } from '~~/server/utils/fileSecurity'
-﻿import { prisma } from '~~/server/utils/prisma'
+import { prisma } from '~~/server/utils/prisma'
 import { getAuthSession } from '~~/server/utils/auth'
 import { throwError } from '~~/server/utils/error'
 import { getFileParts, getTotalUploadSize, saveFileToStorage } from '~~/server/utils/files'
 import { reserveStorage } from '~~/server/utils/storage'
-import { getUploadFolder } from '../../utils/uploadFolder'
+import { getUploadFolder } from '~~/server/utils/uploadFolder'
 import { resolve, sep } from 'node:path'
 import { unlink } from 'node:fs/promises'
 import { folderSchema } from '~~/shared/schemas/folder'
@@ -33,20 +33,28 @@ export default defineEventHandler(async event => {
         if (isCreate) {
             const parsed = folderSchema.safeParse(await readBody(event))
 
-            if (!parsed.success)
+            if (!parsed.success) {
                 throwError(400, parsed.error.issues[0]?.message || 'Invalid folder name.')
+            }
 
             const folder = await prisma.$transaction(async tx => {
                 const duplicate = await tx.folders.findFirst({
                     where: {
                         user_id: session.userId,
                         parent_folder_id: targetFolderId,
-                        name: { equals: parsed.data.name, mode: 'insensitive' }
+                        name: {
+                            equals: parsed.data.name,
+                            mode: 'insensitive'
+                        }
                     },
-                    select: { id: true }
+                    select: {
+                        id: true
+                    }
                 })
 
-                if (duplicate) throwError(409, 'A folder with this name already exists.')
+                if (duplicate) {
+                    throwError(409, 'A folder with this name already exists.')
+                }
 
                 return tx.folders.create({
                     data: {
@@ -59,15 +67,22 @@ export default defineEventHandler(async event => {
 
             setResponseStatus(event, 201)
 
-            return { success: true, folder }
+            return {
+                success: true,
+                folder
+            }
         }
 
         const formData = (await readMultipartFormData(event)) ?? []
         const files = getFileParts(formData)
 
         const paths = formData
-            .filter(part => part.name === 'paths' && !part.filename)
-            .map(part => part.data.toString('utf8'))
+            .filter(part => {
+                return part.name === 'paths' && !part.filename
+            })
+            .map(part => {
+                return part.data.toString('utf8')
+            })
 
         if (!files.length || files.length !== paths.length) {
             throwError(400, 'Invalid folder upload.')
@@ -87,14 +102,15 @@ export default defineEventHandler(async event => {
             if (
                 segments.length < 2 ||
                 segments.length > 20 ||
-                segments.some(
-                    segment =>
+                segments.some(segment => {
+                    return (
                         !segment ||
                         segment === '.' ||
                         segment === '..' ||
                         /[\0:]/.test(segment) ||
                         Buffer.byteLength(segment, 'utf8') > 255
-                )
+                    )
+                })
             ) {
                 throwError(400, 'Invalid folder path.')
             }
@@ -107,7 +123,11 @@ export default defineEventHandler(async event => {
 
             seen.add(path)
 
-            const fileName = segments.pop()!
+            const fileName = segments.pop()
+
+            if (fileName === undefined) {
+                throwError(400, 'Invalid folder path.')
+            }
 
             return {
                 part,
@@ -132,7 +152,11 @@ export default defineEventHandler(async event => {
             throwError(401, 'Invalid session.')
         }
 
-        if ((user.storage_used ?? 0n) + totalSize > (user.storage_limit ?? 0n)) {
+        const storageUsed = user.storage_used ?? 0n
+        const storageLimit = user.storage_limit ?? 0n
+        const requiredStorage = storageUsed + totalSize
+
+        if (requiredStorage > storageLimit) {
             throwError(400, 'Not enough storage space.')
         }
 
@@ -159,7 +183,9 @@ export default defineEventHandler(async event => {
                             continue
                         }
 
-                        const existingFolder: { id: string } | null = await tx.folders.findFirst({
+                        const existingFolder: {
+                            id: string
+                        } | null = await tx.folders.findFirst({
                             where: {
                                 user_id: session.userId,
                                 parent_folder_id: parentId,
@@ -175,7 +201,9 @@ export default defineEventHandler(async event => {
                         if (existingFolder) {
                             folderId = existingFolder.id
                         } else {
-                            const createdFolder: { id: string } = await tx.folders.create({
+                            const createdFolder: {
+                                id: string
+                            } = await tx.folders.create({
                                 data: {
                                     user_id: session.userId,
                                     parent_folder_id: parentId,
@@ -219,7 +247,13 @@ export default defineEventHandler(async event => {
                         )
                     }
 
-                    const { storageKey } = await saveFileToStorage(session.userId, item.part, undefined, tx, scanProofs.get(item.part))
+                    const { storageKey } = await saveFileToStorage(
+                        session.userId,
+                        item.part,
+                        undefined,
+                        tx,
+                        scanProofs.get(item.part)
+                    )
 
                     savedKeys.push(storageKey)
 

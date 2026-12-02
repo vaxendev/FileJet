@@ -1,10 +1,9 @@
 import { safeStoragePath } from '~~/server/utils/fileSecurity'
-import { getSharedTarget } from '../../../utils/sharedTarget'
-import { enforceRateLimit } from '../../../utils/rateLimit'
+import { getSharedTarget } from '~~/server/utils/sharedTarget'
+import { enforceRateLimit } from '~~/server/utils/rateLimit'
 import { prisma } from '~~/server/utils/prisma'
 import { createReadStream } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
-import { storagePath } from '~~/server/utils/files'
 import { throwError } from '~~/server/utils/error'
 
 export default defineEventHandler(async event => {
@@ -50,10 +49,13 @@ export default defineEventHandler(async event => {
         )
 
         try {
-            if (!(await stat(filePath)).isFile()) throwError(404, 'Stored file not found.')
-        } catch (error: any) {
-            if (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+            if (!(await stat(filePath)).isFile()) {
                 throwError(404, 'Stored file not found.')
+            }
+        } catch (error: any) {
+            if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
+                throwError(404, 'Stored file not found.')
+            }
 
             throw error
         }
@@ -107,11 +109,14 @@ export default defineEventHandler(async event => {
                 const isSuffix = match[1] === ''
                 const start = isSuffix ? Math.max(0, size - Number(match[2])) : Number(match[1])
 
-                const end = isSuffix
-                    ? size - 1
-                    : match[2]
-                      ? Math.min(Number(match[2]), size - 1)
-                      : size - 1
+                let end
+                if (isSuffix) {
+                    end = size - 1
+                } else if (match[2]) {
+                    end = Math.min(Number(match[2]), size - 1)
+                } else {
+                    end = size - 1
+                }
 
                 if (
                     !Number.isSafeInteger(start) ||
@@ -130,7 +135,13 @@ export default defineEventHandler(async event => {
                 setHeader(event, 'Content-Range', `bytes ${start}-${end}/${size}`)
                 setHeader(event, 'Content-Length', end - start + 1)
 
-                return await sendStream(event, createReadStream(filePath, { start, end }))
+                return await sendStream(
+                    event,
+                    createReadStream(filePath, {
+                        start,
+                        end
+                    })
+                )
             }
 
             setHeader(event, 'Content-Length', size)
@@ -138,10 +149,13 @@ export default defineEventHandler(async event => {
 
         return await sendStream(event, createReadStream(filePath))
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
-        if (err.code === 'ENOENT' || err.code === 'ENOTDIR')
+        if (err.code === 'ENOENT' || err.code === 'ENOTDIR') {
             throwError(404, 'Stored file not found.')
+        }
 
         throwError(500, 'An error occurred while previewing the shared file.')
     }

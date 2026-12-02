@@ -1,6 +1,8 @@
 <template>
-    <div class="view-switcher w-24 h-10 max-mobile:h-11 pointer-coarse:h-11 shrink-0 flex items-center
-        justify-center bg-surface-hover p-0.75 gap-0.75 border border-divider rounded-lg">
+    <div
+        class="view-switcher flex h-10 w-24 shrink-0 items-center justify-center gap-0.75 rounded-lg
+            border border-divider bg-surface-hover p-0.75 pointer-coarse:h-11 max-mobile:h-11"
+    >
         <UButton
             v-for="view in views"
             :key="view.value"
@@ -18,8 +20,20 @@
 
 <script setup lang="ts">
 const views = [
-    { value: 'grid', get label() { return localize("Grid view") }, icon: 'solar:widget-4-linear' },
-    { value: 'list', get label() { return localize("List view") }, icon: 'solar:list-linear' }
+    {
+        value: 'grid',
+        get label() {
+            return localize('Grid view')
+        },
+        icon: 'solar:widget-4-linear'
+    },
+    {
+        value: 'list',
+        get label() {
+            return localize('List view')
+        },
+        icon: 'solar:list-linear'
+    }
 ] as const
 
 defineProps<{

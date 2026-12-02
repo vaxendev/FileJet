@@ -7,23 +7,25 @@
             v-if="!contextOnly"
             type="button"
             :disabled="disabled"
-            :aria-label='$msg("Item actions")'
+            :aria-label="$msg('Item actions')"
             :aria-expanded="isOpen"
-            class="menu-trigger flex items-center justify-center bg-surface text-label border-0 rounded-lg text-lg
-                cursor-pointer hover:bg-control hover:text-foreground size-8"
+            class="menu-trigger flex size-8 cursor-pointer items-center justify-center rounded-lg
+                border-0 bg-surface text-lg text-label hover:bg-control hover:text-foreground"
             @click="toggleMenu"
         >
-            <Icon class="shrink-0 rotate-90 size-4.5" name="solar:menu-dots-bold" />
+            <Icon
+                class="size-4.5 shrink-0 rotate-90"
+                name="solar:menu-dots-bold"
+            />
         </button>
-
         <Teleport to="body">
             <Transition name="dropdown">
                 <div
                     v-if="isOpen"
                     ref="dropdownRef"
-                    class="menu-dropdown fixed w-max min-w-[min(11rem,_calc(100vw_-_2rem))] p-0.75 flex flex-col
-                        bg-surface-hover border border-control-border rounded-xl shadow-[0_0.6rem_2rem_rgba(0,_0,_0,_0.35)]
-                        overflow-y-auto z-1000"
+                    class="menu-dropdown fixed z-1000 flex w-max min-w-[min(11rem,_calc(100vw_-_2rem))]
+                        flex-col overflow-y-auto rounded-xl border border-control-border
+                        bg-surface-hover p-0.75 shadow-[0_0.6rem_2rem_rgba(0,_0,_0,_0.35)]"
                     :style="menuPosition"
                     @click.stop
                     @contextmenu.stop
@@ -38,10 +40,17 @@
                         :rel="action.href ? 'noopener noreferrer' : undefined"
                         :disabled="disabled || action.disabled"
                         class="menu-item no-underline disabled:cursor-not-allowed disabled:opacity-40"
-                        :class="action.danger ? 'text-danger hover:bg-danger-surface' : 'text-content hover:bg-raised hover:text-foreground'"
+                        :class="
+                            action.danger
+                                ? 'text-danger hover:bg-danger-surface'
+                                : 'text-content hover:bg-raised hover:text-foreground'
+                        "
                         @click="handleCustomAction(action)"
                     >
-                        <Icon class="text-lg flex-none size-4.5" :name="action.icon" />
+                        <Icon
+                            class="size-4.5 flex-none text-lg"
+                            :name="action.icon"
+                        />
                         {{ action.label }}
                     </component>
                     <button
@@ -51,19 +60,11 @@
                         @click="handleAction('open')"
                     >
                         <Icon
-                            class="text-lg flex-none size-4.5"
-                            :name="
-                                type === 'folder'
-                                    ? 'solar:folder-open-bold'
-                                    : type === 'note'
-                                      ? 'solar:notebook-bold'
-                                      : 'solar:document-bold'
-                            "
+                            class="size-4.5 flex-none text-lg"
+                            :name="openItemIcon"
                         />
-
-                        {{ $msg("Open") }}
+                        {{ $msg('Open') }}
                     </button>
-
                     <button
                         v-if="hasAction('rename')"
                         type="button"
@@ -71,12 +72,11 @@
                         @click="handleAction('rename')"
                     >
                         <Icon
-                            class="text-lg flex-none size-4.5"
+                            class="size-4.5 flex-none text-lg"
                             name="solar:pen-bold"
                         />
-                        {{ $msg("Rename") }}
+                        {{ $msg('Rename') }}
                     </button>
-
                     <button
                         v-if="type === 'file' && canCopy && hasAction('copy')"
                         type="button"
@@ -84,12 +84,11 @@
                         @click="handleAction('copy')"
                     >
                         <Icon
-                            class="text-lg flex-none size-4.5"
+                            class="size-4.5 flex-none text-lg"
                             name="solar:copy-bold"
                         />
-                        {{ $msg("Copy") }}
+                        {{ $msg('Copy') }}
                     </button>
-
                     <button
                         v-if="hasAction('edit')"
                         type="button"
@@ -97,12 +96,11 @@
                         @click="handleAction('edit')"
                     >
                         <Icon
-                            class="text-lg flex-none size-4.5"
+                            class="size-4.5 flex-none text-lg"
                             name="solar:pen-bold"
                         />
-                        {{ $msg("Edit") }}
+                        {{ $msg('Edit') }}
                     </button>
-
                     <button
                         v-if="hasAction('download')"
                         type="button"
@@ -110,12 +108,11 @@
                         @click="handleAction('download')"
                     >
                         <Icon
-                            class="text-lg flex-none size-4.5"
+                            class="size-4.5 flex-none text-lg"
                             name="solar:download-bold"
                         />
-                        {{ $msg("Download") }}
+                        {{ $msg('Download') }}
                     </button>
-
                     <button
                         v-if="hasAction('favorite')"
                         type="button"
@@ -123,19 +120,27 @@
                         @click="handleAction('favorite')"
                     >
                         <Icon
-                            class="text-lg flex-none size-4.5"
+                            class="size-4.5 flex-none text-lg"
                             :name="isFavorite ? 'solar:star-bold' : 'solar:star-linear'"
                         />
-
-                        {{ isFavorite ? $msg('Remove from Favorites') : $msg('Add to Favorites') }}
+                        {{
+                            isFavorite
+                                ? $msg('Remove from Favorites')
+                                : $msg('Add to Favorites')
+                        }}
                     </button>
-
-                    <button v-if="hideable" type="button" class="menu-item text-content hover:bg-raised hover:text-foreground"
-                        @click="isOpen = false; emit('hide')">
-                        <Icon class="text-lg flex-none size-4.5" name="solar:eye-closed-linear" />
+                    <button
+                        v-if="hideable"
+                        type="button"
+                        class="menu-item text-content hover:bg-raised hover:text-foreground"
+                        @click="hideItem"
+                    >
+                        <Icon
+                            class="size-4.5 flex-none text-lg"
+                            name="solar:eye-closed-linear"
+                        />
                         {{ $msg('Hide item') }}
                     </button>
-
                     <button
                         v-if="hasAction('delete')"
                         type="button"
@@ -143,10 +148,10 @@
                         @click="handleAction('delete')"
                     >
                         <Icon
-                            class="text-lg flex-none size-4.5"
+                            class="size-4.5 flex-none text-lg"
                             name="solar:trash-bin-trash-bold"
                         />
-                        {{ $msg("Delete") }}
+                        {{ $msg('Delete') }}
                     </button>
                 </div>
             </Transition>
@@ -158,7 +163,14 @@
 import { onClickOutside } from '@vueuse/core'
 
 type Action = 'open' | 'rename' | 'copy' | 'edit' | 'download' | 'favorite' | 'delete'
-type CustomAction = { id: string; label: string; icon: string; href?: string; disabled?: boolean; danger?: boolean }
+type CustomAction = {
+    id: string
+    label: string
+    icon: string
+    href?: string
+    disabled?: boolean
+    danger?: boolean
+}
 
 const props = withDefaults(
     defineProps<{
@@ -172,12 +184,16 @@ const props = withDefaults(
         customActions?: CustomAction[]
     }>(),
     {
-        actions: () => ['open', 'rename', 'copy', 'download', 'favorite', 'delete'],
+        actions: () => {
+            return ['open', 'rename', 'copy', 'download', 'favorite', 'delete']
+        },
         isFavorite: false,
         canCopy: false,
         contextOnly: false,
         disabled: false,
-        customActions: () => []
+        customActions: () => {
+            return []
+        }
     }
 )
 
@@ -195,23 +211,37 @@ const emit = defineEmits<{
 
 const menuId = useId()
 
-const activeMenuId = useState<string | null>('item-menu:active', () => null)
+const activeMenuId = useState<string | null>('item-menu:active', () => {
+    return null
+})
 
 const isOpen = computed({
-    get: () => activeMenuId.value === menuId,
+    get: () => {
+        return activeMenuId.value === menuId
+    },
     set: (open: boolean) => {
-        if (open) activeMenuId.value = menuId
-        else if (activeMenuId.value === menuId) activeMenuId.value = null
+        if (open) {
+            activeMenuId.value = menuId
+        } else if (activeMenuId.value === menuId) {
+            activeMenuId.value = null
+        }
     }
 })
 
-const contextPosition = ref<{ x: number; y: number } | null>(null)
+const contextPosition = ref<{
+    x: number
+    y: number
+} | null>(null)
 const menuRef = ref<HTMLElement | null>(null)
 const dropdownRef = ref<HTMLElement | null>(null)
-const menuPosition = ref<Record<string, string>>({ visibility: 'hidden' })
+const menuPosition = ref<Record<string, string>>({
+    visibility: 'hidden'
+})
 
 const updatePosition = () => {
-    if (!isOpen.value || !menuRef.value || !dropdownRef.value) return
+    if (!isOpen.value || !menuRef.value || !dropdownRef.value) {
+        return
+    }
 
     const trigger = menuRef.value.getBoundingClientRect()
     const dropdown = dropdownRef.value
@@ -287,9 +317,13 @@ const updatePosition = () => {
 }
 
 watch([isOpen, contextPosition], async ([open], _, onCleanup) => {
-    if (!open) return
+    if (!open) {
+        return
+    }
 
-    menuPosition.value = { visibility: 'hidden' }
+    menuPosition.value = {
+        visibility: 'hidden'
+    }
     let cancelled = false
     let frame: number | null = null
     let observer: ResizeObserver | null = null
@@ -312,7 +346,9 @@ watch([isOpen, contextPosition], async ([open], _, onCleanup) => {
     }
 
     const schedulePosition = () => {
-        if (frame !== null) return
+        if (frame !== null) {
+            return
+        }
 
         frame = window.requestAnimationFrame(() => {
             frame = null
@@ -321,7 +357,9 @@ watch([isOpen, contextPosition], async ([open], _, onCleanup) => {
     }
 
     const handleKeydown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') isOpen.value = false
+        if (event.key === 'Escape') {
+            isOpen.value = false
+        }
     }
 
     window.addEventListener('scroll', handleScroll, true)
@@ -333,7 +371,9 @@ watch([isOpen, contextPosition], async ([open], _, onCleanup) => {
     onCleanup(() => {
         cancelled = true
 
-        if (frame !== null) window.cancelAnimationFrame(frame)
+        if (frame !== null) {
+            window.cancelAnimationFrame(frame)
+        }
 
         observer?.disconnect()
         visibilityObserver?.disconnect()
@@ -346,7 +386,9 @@ watch([isOpen, contextPosition], async ([open], _, onCleanup) => {
 
     await nextTick()
 
-    if (cancelled || !isOpen.value) return
+    if (cancelled || !isOpen.value) {
+        return
+    }
 
     updatePosition()
 
@@ -354,12 +396,16 @@ watch([isOpen, contextPosition], async ([open], _, onCleanup) => {
         observer = new ResizeObserver(schedulePosition)
         observer.observe(dropdownRef.value)
 
-        if (menuRef.value) observer.observe(menuRef.value)
+        if (menuRef.value) {
+            observer.observe(menuRef.value)
+        }
     }
 
     if (!contextPosition.value && typeof IntersectionObserver !== 'undefined' && menuRef.value) {
         visibilityObserver = new IntersectionObserver(([entry]) => {
-            if (entry && !entry.isIntersecting) isOpen.value = false
+            if (entry && !entry.isIntersecting) {
+                isOpen.value = false
+            }
         })
         visibilityObserver.observe(menuRef.value)
     }
@@ -370,33 +416,67 @@ const hasAction = (action: Action) => {
 }
 
 const actionHandlers = {
-    open: () => emit('open'),
-    rename: () => emit('rename'),
-    copy: () => emit('copy'),
-    edit: () => emit('edit'),
-    download: () => emit('download'),
-    favorite: () => emit('favorite'),
-    delete: () => emit('delete')
+    open: () => {
+        return emit('open')
+    },
+    rename: () => {
+        return emit('rename')
+    },
+    copy: () => {
+        return emit('copy')
+    },
+    edit: () => {
+        return emit('edit')
+    },
+    download: () => {
+        return emit('download')
+    },
+    favorite: () => {
+        return emit('favorite')
+    },
+    delete: () => {
+        return emit('delete')
+    }
 }
 
 const toggleMenu = () => {
-    if (props.disabled) return
+    if (props.disabled) {
+        return
+    }
     contextPosition.value = null
     isOpen.value = !isOpen.value
 }
 
 const openAt = (x: number, y: number) => {
-    if (props.disabled) return
-    contextPosition.value = { x, y }
+    if (props.disabled) {
+        return
+    }
+    contextPosition.value = {
+        x,
+        y
+    }
     isOpen.value = true
 }
 
-defineExpose({ openAt })
+defineExpose({
+    openAt
+})
 
-watch(() => props.disabled, disabled => { if (disabled) isOpen.value = false })
+watch(
+    () => {
+        return props.disabled
+    },
+    disabled => {
+        if (disabled) {
+            isOpen.value = false
+        }
+    }
+)
 
 const handleCustomAction = (action: CustomAction) => {
-    if (props.disabled || action.disabled) return
+    if (props.disabled || action.disabled) {
+        return
+    }
     emit('customAction', action.id)
     isOpen.value = false
 }
@@ -406,9 +486,15 @@ onBeforeUnmount(() => {
 })
 
 const handleAction = (action: Action) => {
-    if (props.disabled) return
+    if (props.disabled) {
+        return
+    }
     actionHandlers[action]()
     isOpen.value = false
+}
+const hideItem = () => {
+    isOpen.value = false
+    emit('hide')
 }
 
 onClickOutside(
@@ -416,8 +502,20 @@ onClickOutside(
     () => {
         isOpen.value = false
     },
-    { ignore: [menuRef] }
+    {
+        ignore: [menuRef]
+    }
 )
+
+const openItemIcon = computed(() => {
+    if (props.type === 'folder') {
+        return 'solar:folder-open-bold'
+    }
+    if (props.type === 'note') {
+        return 'solar:notebook-bold'
+    }
+    return 'solar:document-bold'
+})
 </script>
 
 <style scoped>
@@ -425,9 +523,9 @@ onClickOutside(
 
 @layer components {
     .menu-item {
-        @apply w-full shrink-0 flex items-center gap-2 py-2 px-3;
-        @apply bg-transparent border-0 rounded-lg text-sm cursor-pointer text-left whitespace-normal;
-        @apply wrap-anywhere font-medium leading-normal;
+        @apply flex w-full shrink-0 items-center gap-2 px-3 py-2;
+        @apply cursor-pointer rounded-lg border-0 bg-transparent text-left text-sm whitespace-normal;
+        @apply leading-normal font-medium wrap-anywhere;
     }
 }
 </style>

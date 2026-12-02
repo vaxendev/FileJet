@@ -9,19 +9,33 @@ export const itemSelectionSchema = z
     .object({
         items: z.array(selectionItemSchema).min(1).max(200)
     })
-    .transform(({ items }) => ({
-        items: [...new Map(items.map(item => [`${item.type}:${item.id}`, item])).values()]
-    }))
+    .transform(({ items }) => {
+        const entries = items.map<[string, SelectionItem]>(item => {
+            return [`${item.type}:${item.id}`, item]
+        })
+        const uniqueItems = [...new Map(entries).values()]
+
+        return {
+            items: uniqueItems
+        }
+    })
 
 export const moveItemsSchema = z
     .object({
         items: z.array(selectionItemSchema).min(1).max(200),
         destinationId: z.string().uuid().nullable()
     })
-    .transform(({ items, destinationId }) => ({
-        items: [...new Map(items.map(item => [`${item.type}:${item.id}`, item])).values()],
-        destinationId
-    }))
+    .transform(({ items, destinationId }) => {
+        const entries = items.map<[string, SelectionItem]>(item => {
+            return [`${item.type}:${item.id}`, item]
+        })
+        const uniqueItems = [...new Map(entries).values()]
+
+        return {
+            items: uniqueItems,
+            destinationId
+        }
+    })
 
 export type SelectionItem = z.infer<typeof selectionItemSchema>
 export interface DestinationFolder {

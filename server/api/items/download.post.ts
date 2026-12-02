@@ -4,7 +4,6 @@ import { zipSync, unzipSync, strToU8 } from 'fflate'
 import { prisma } from '~~/server/utils/prisma'
 import { getAuthSession } from '~~/server/utils/auth'
 import { throwError } from '~~/server/utils/error'
-import { storagePath } from '~~/server/utils/files'
 import { createFolderArchive } from '~~/server/utils/folderArchive'
 import { itemSelectionSchema } from '~~/shared/schemas/selection'
 import { protectHiddenRows } from '~~/server/utils/hiddenAccess'
@@ -12,32 +11,78 @@ import { protectHiddenRows } from '~~/server/utils/hiddenAccess'
 export default defineEventHandler(async event => {
     const session = getAuthSession(event)
 
-    if (!session) throwError(401, 'You need to be logged in.')
+    if (!session) {
+        throwError(401, 'You need to be logged in.')
+    }
 
     enforceRateLimit(event, `items-download:${session.userId}`, 10, 60_000)
     const parsed = itemSelectionSchema.safeParse(await readBody(event))
 
-    if (!parsed.success) throwError(400, 'Choose between 1 and 200 items to download.')
+    if (!parsed.success) {
+        throwError(400, 'Choose between 1 and 200 items to download.')
+    }
 
     try {
-        const ids = (type: 'file' | 'folder' | 'note') =>
-            parsed.data.items.filter(item => item.type === type).map(item => item.id)
+        const ids = (type: 'file' | 'folder' | 'note') => {
+            return parsed.data.items
+                .filter(item => {
+                    return item.type === type
+                })
+                .map(item => {
+                    return item.id
+                })
+        }
 
         const [files, folders, notes] = await Promise.all([
-            prisma.files.findMany({ where: { user_id: session.userId, id: { in: ids('file') } } }),
-            prisma.folders.findMany({
-                where: { user_id: session.userId, id: { in: ids('folder') } }
+            prisma.files.findMany({
+                where: {
+                    user_id: session.userId,
+                    id: {
+                        in: ids('file')
+                    }
+                }
             }),
-            prisma.notes.findMany({ where: { user_id: session.userId, id: { in: ids('note') } } })
+            prisma.folders.findMany({
+                where: {
+                    user_id: session.userId,
+                    id: {
+                        in: ids('folder')
+                    }
+                }
+            }),
+            prisma.notes.findMany({
+                where: {
+                    user_id: session.userId,
+                    id: {
+                        in: ids('note')
+                    }
+                }
+            })
         ])
 
-        if (files.length + folders.length + notes.length !== parsed.data.items.length)
+        if (files.length + folders.length + notes.length !== parsed.data.items.length) {
             throwError(404, 'One or more selected items could not be found.')
+        }
 
         await protectHiddenRows(event, session.userId, [
-            ...files.map(file => ({ hidden: file.hidden, folderId: file.folder_id })),
-            ...notes.map(note => ({ hidden: note.hidden, folderId: note.folder_id })),
-            ...folders.map(folder => ({ hidden: folder.hidden, folderId: folder.id }))
+            ...files.map(file => {
+                return {
+                    hidden: file.hidden,
+                    folderId: file.folder_id
+                }
+            }),
+            ...notes.map(note => {
+                return {
+                    hidden: note.hidden,
+                    folderId: note.folder_id
+                }
+            }),
+            ...folders.map(folder => {
+                return {
+                    hidden: folder.hidden,
+                    folderId: folder.id
+                }
+            })
         ])
 
         const entries: Record<string, Uint8Array> = Object.create(null)
@@ -56,19 +101,24 @@ export default defineEventHandler(async event => {
             const base = dot > 0 ? name.slice(0, dot) : name
             const extension = dot > 0 ? name.slice(dot) : ''
 
-            while (used.has(value.toLowerCase())) value = `${base} (${index++})${extension}`
+            while (used.has(value.toLowerCase())) {
+                value = `${base} (${index++})${extension}`
+            }
 
             used.add(value.toLowerCase())
 
             return value
         }
 
-        for (const file of files)
+        for (const file of files) {
             entries[unique(safe(file.original_name))] = new Uint8Array(
                 await readFile(await safeStoragePath(session.userId, file.storage_key))
             )
+        }
 
-        for (const note of notes) entries[unique(safe(note.title) + '.txt')] = strToU8(note.content)
+        for (const note of notes) {
+            entries[unique(safe(note.title) + '.txt')] = strToU8(note.content)
+        }
 
         for (const folder of folders) {
             const archive = await createFolderArchive(session.userId, folder.id)
@@ -87,12 +137,19 @@ export default defineEventHandler(async event => {
             'X-Content-Type-Options': 'nosniff'
         })
 
-        return Buffer.from(zipSync(entries, { level: 6 }))
+        return Buffer.from(
+            zipSync(entries, {
+                level: 6
+            })
+        )
     } catch (error: any) {
-        if (error.statusCode) throw error
+        if (error.statusCode) {
+            throw error
+        }
 
-        if (error.code === 'ENOENT' || error.code === 'ENOTDIR')
+        if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
             throwError(404, 'A stored file is missing.')
+        }
 
         console.error('[SELECTION DOWNLOAD ERROR]', error)
         throwError(500, 'Could not download the selected items.')

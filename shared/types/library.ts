@@ -24,7 +24,10 @@ export interface NoteDetails {
     size: string
     created_at: string | null
     updated_at: string | null
-    folder: { id: string; name: string } | null
+    folder: {
+        id: string
+        name: string
+    } | null
     share: ShareState
 }
 
@@ -35,9 +38,16 @@ export interface FolderDetails {
     parent_folder_id: string | null
     created_at: string | null
     updated_at: string | null
-    parent: { id: string; name: string } | null
+    parent: {
+        id: string
+        name: string
+    } | null
     items: LibraryItem[]
-    counts: { files: number; folders: number; notes: number }
+    counts: {
+        files: number
+        folders: number
+        notes: number
+    }
     totalSize: string
     share: ShareState
 }

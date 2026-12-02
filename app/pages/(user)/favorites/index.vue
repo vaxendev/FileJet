@@ -1,59 +1,89 @@
 <template>
-    <QuickPreviewScope :items="quickPreviewItems" :selected-ids="selectedFavorites" class="favorites-page w-full flex-1 min-h-0 flex flex-col bg-transparent overflow-hidden">
-        <div class="favorites-header flex flex-col shrink-0 p-0 gap-3 mb-3">
-            <div class="favorites-toolbar flex items-center justify-between flex-wrap gap-2 min-w-0">
-                <SearchBox class="[flex:1_1_18rem] min-w-0 max-w-128 max-tablet:basis-full max-tablet:max-w-none"
+    <QuickPreviewScope
+        :items="quickPreviewItems"
+        :selected-ids="selectedFavorites"
+        class="favorites-page flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-transparent"
+    >
+        <div class="favorites-header mb-3 flex shrink-0 flex-col gap-3 p-0">
+            <div
+                class="favorites-toolbar flex min-w-0 flex-wrap items-center justify-between gap-2"
+            >
+                <SearchBox
+                    class="max-w-128 min-w-0 [flex:1_1_18rem] max-tablet:max-w-none
+                        max-tablet:basis-full"
                     v-model="searchQuery"
-                    :placeholder='$msg("Search favorites...")'
+                    :placeholder="$msg('Search favorites...')"
                 />
-
-                <div class="toolbar-actions flex items-center flex-wrap gap-2 min-w-0">
+                <div class="toolbar-actions flex min-w-0 flex-wrap items-center gap-2">
                     <ViewSwitcher v-model="viewMode" />
                 </div>
             </div>
-
-            <div class="favorites-subtoolbar flex items-center justify-between flex-wrap gap-2">
+            <div class="favorites-subtoolbar flex flex-wrap items-center justify-between gap-2">
                 <ItemFilters
                     v-model="activeCategory"
                     :options="filterOptions"
                 />
-
-                <div class="browse-sort-controls ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
-                    <TagFilter v-model="activeTag" :items="favorites.map(item => ({ tags: getItemTags(item) }))" />
+                <div
+                    class="browse-sort-controls ml-auto flex max-w-full flex-wrap items-center
+                        justify-end gap-2"
+                >
+                    <TagFilter
+                        v-model="activeTag"
+                        :items="
+                            favorites.map(item => {
+                                return {
+                                    tags: getItemTags(item)
+                                }
+                            })
+                        "
+                    />
                     <SortDropdown v-model="sortMode" />
                 </div>
             </div>
         </div>
-
         <DataView
             :view-mode="viewMode"
             :is-loading="isInitialLoading"
         >
             <template #loading>
-                <div class="loading-state text-label text-[0.85rem]">{{ $msg("Loading favorites...") }}</div>
+                <div class="loading-state text-[0.85rem] text-label">
+                    {{ $msg('Loading favorites...') }}
+                </div>
             </template>
-
             <template
                 v-if="!isInitialLoading && filteredFavorites.length === 0"
                 #empty
             >
-                <div class="empty-state w-full min-h-48 py-8 px-4 flex flex-col items-center justify-center gap-2 text-center">
+                <div
+                    class="empty-state flex min-h-48 w-full flex-col items-center justify-center gap-2
+                        px-4 py-8 text-center"
+                >
                     <Icon
                         name="solar:star-bold"
-                        class="empty-state-icon block shrink-0 mb-2 text-accent text-[2.5rem]"
+                        class="empty-state-icon mb-2 block shrink-0 text-[2.5rem] text-accent"
                     />
-                    <strong class="text-foreground text-sm font-semibold leading-normal">{{ emptyTitle }}</strong>
-                    <span class="empty-state-description text-muted text-sm font-normal leading-normal">{{ emptyDescription }}</span>
+                    <strong class="text-sm leading-normal font-semibold text-foreground">
+                        {{ emptyTitle }}
+                    </strong>
+                    <span
+                        class="empty-state-description text-sm leading-normal font-normal text-muted"
+                    >
+                        {{ emptyDescription }}
+                    </span>
                 </div>
             </template>
-
             <template #list>
-                <div class="table-scroll flex-1 min-h-0 overflow-y-auto overflow-x-auto">
-                    <table class="mobile-item-table favorites-table w-full border-separate border-spacing-0 bg-transparent border-0
-                        min-w-176 table-fixed">
+                <div class="table-scroll min-h-0 flex-1 overflow-x-auto overflow-y-auto">
+                    <table
+                        class="mobile-item-table favorites-table w-full min-w-176 table-fixed
+                            border-separate border-spacing-0 border-0 bg-transparent"
+                    >
                         <thead>
                             <tr>
-                                <th class="w-14 pl-4 pr-3 text-center file-table-heading" scope="col">
+                                <th
+                                    class="file-table-heading w-14 pr-3 pl-4 text-center"
+                                    scope="col"
+                                >
                                     <input
                                         type="checkbox"
                                         class="favorite-checkbox file-checkbox"
@@ -63,33 +93,61 @@
                                         @change="toggleSelectAll"
                                     />
                                 </th>
-                                <th class="w-[42%] file-table-heading" scope="col">
+                                <th
+                                    class="file-table-heading w-[42%]"
+                                    scope="col"
+                                >
                                     <div class="name-header flex items-center gap-[0.3rem]">
-                                        {{ $msg("Name") }}
+                                        {{ $msg('Name') }}
                                         <Icon
                                             name="solar:sort-vertical-linear"
                                             class="text-base leading-[inherit]"
                                         />
                                     </div>
                                 </th>
-                                <th class="file-table-heading" scope="col">{{ $msg("Type") }}</th>
-                                <th class="file-table-heading" scope="col">{{ $msg("Size") }}</th>
-                                <th class="file-table-heading" scope="col">{{ $msg("Added") }}</th>
-                                <th class="file-table-heading" scope="col">{{ $msg("Actions") }}</th>
+                                <th
+                                    class="file-table-heading"
+                                    scope="col"
+                                >
+                                    {{ $msg('Type') }}
+                                </th>
+                                <th
+                                    class="file-table-heading"
+                                    scope="col"
+                                >
+                                    {{ $msg('Size') }}
+                                </th>
+                                <th
+                                    class="file-table-heading"
+                                    scope="col"
+                                >
+                                    {{ $msg('Added') }}
+                                </th>
+                                <th
+                                    class="file-table-heading"
+                                    scope="col"
+                                >
+                                    {{ $msg('Actions') }}
+                                </th>
                             </tr>
                         </thead>
-
                         <tbody>
-                            <tr class="hover:bg-surface-hover selected:bg-accent/8"
+                            <tr
+                                class="hover:bg-surface-hover selected:bg-accent/8"
                                 v-for="item in paginatedItems"
                                 :key="item.id"
-                                :data-preview-id="item.id" tabindex="0" aria-keyshortcuts="Space"
+                                :data-preview-id="item.id"
+                                tabindex="0"
+                                aria-keyshortcuts="Space"
                                 :class="{ selected: selectedFavorites.includes(item.id) }"
                                 @click="openItem(item)"
                                 @contextmenu.prevent.stop="openContextMenu($event, item.id)"
                             >
-                                <td class="item-selection-cell h-[4.2rem] text-secondary text-[0.85rem] w-14 pl-4 pr-3 text-center
-                                    file-table-cell" @click.stop>
+                                <td
+                                    class="item-selection-cell h-[4.2rem] w-14 file-table-cell pr-3 pl-4
+                                        text-center text-[0.85rem] text-secondary"
+                                    @click.stop
+                                >
                                     <input
                                         v-model="selectedFavorites"
                                         type="checkbox"
@@ -98,37 +156,72 @@
                                         :disabled="busy"
                                     />
                                 </td>
-                                <td class="item-name-cell h-[4.2rem] text-secondary text-[0.85rem] w-[42%] file-table-cell">
-                                    <div class="favorite-name flex items-center gap-3 min-w-0">
+                                <td
+                                    class="item-name-cell h-[4.2rem] w-[42%] file-table-cell
+                                        text-[0.85rem] text-secondary"
+                                >
+                                    <div class="favorite-name flex min-w-0 items-center gap-3">
                                         <div
-                                            class="favorite-icon flex items-center justify-center shrink-0 text-accent bg-accent/12 border
-                                                border-accent/25 rounded-md text-[1.2rem] is-file:text-accent is-file:bg-accent/12
-                                                is-file:border-accent/25 is-folder:text-accent is-folder:bg-accent/12 is-folder:border-accent/25
-                                                size-10"
+                                            class="favorite-icon flex size-10 shrink-0 items-center
+                                                justify-center rounded-md border border-accent/25
+                                                bg-accent/12 text-[1.2rem] text-accent
+                                                is-file:border-accent/25 is-file:bg-accent/12
+                                                is-file:text-accent is-folder:border-accent/25
+                                                is-folder:bg-accent/12 is-folder:text-accent"
                                             :class="getItemType(item)"
                                         >
                                             <Icon :name="itemIcon(item)" />
                                         </div>
-                                        <div class="favorite-info min-w-0 flex flex-col gap-1">
-                                            <strong class="text-foreground text-sm font-semibold leading-normal truncate" :title="getItemName(item)">{{
-                                                getItemName(item)
-                                            }}</strong>
-                                            <span class="text-muted text-xs font-normal leading-normal truncate"
-                                                >{{ getItemSize(item) }} ·
-                                                {{ formatFileTime(item.created_at) }}</span
+                                        <div class="favorite-info flex min-w-0 flex-col gap-1">
+                                            <strong
+                                                class="truncate text-sm leading-normal font-semibold
+                                                    text-foreground"
+                                                :title="getItemName(item)"
                                             >
+                                                {{ getItemName(item) }}
+                                            </strong>
+                                            <span
+                                                class="truncate text-xs leading-normal font-normal
+                                                    text-muted"
+                                            >
+                                                {{ getItemSize(item) }} · {{ formatFileTime(item.created_at) }}
+                                            </span>
                                         </div>
                                     </div>
-                                <ItemTags :tags="getItemTags(item)" />
+                                    <ItemTags :tags="getItemTags(item)" />
                                 </td>
-                                <td :data-label='$msg("Type")' class="item-meta-cell favorite-type h-[4.2rem] text-secondary text-[0.85rem] capitalize file-table-cell">{{ getItemType(item) }}</td>
-                                <td :data-label='$msg("Size")' class="item-meta-cell h-[4.2rem] text-secondary text-[0.85rem] file-table-cell">{{ getItemSize(item) }}</td>
-                                <td :data-label='$msg("Added")' class="item-meta-cell h-[4.2rem] text-secondary text-[0.85rem] file-table-cell">{{ formatFileTime(item.created_at) }}</td>
-                                <td class="item-actions-cell h-[4.2rem] text-secondary text-[0.85rem] file-table-cell"
+                                <td
+                                    :data-label="$msg('Type')"
+                                    class="item-meta-cell favorite-type h-[4.2rem] file-table-cell
+                                        text-[0.85rem] text-secondary capitalize"
+                                >
+                                    {{ getItemType(item) }}
+                                </td>
+                                <td
+                                    :data-label="$msg('Size')"
+                                    class="item-meta-cell h-[4.2rem] file-table-cell text-[0.85rem]
+                                        text-secondary"
+                                >
+                                    {{ getItemSize(item) }}
+                                </td>
+                                <td
+                                    :data-label="$msg('Added')"
+                                    class="item-meta-cell h-[4.2rem] file-table-cell text-[0.85rem]
+                                        text-secondary"
+                                >
+                                    {{ formatFileTime(item.created_at) }}
+                                </td>
+                                <td
+                                    class="item-actions-cell h-[4.2rem] file-table-cell text-[0.85rem]
+                                        text-secondary"
                                     @click.stop
                                 >
                                     <ItemMenu
-                                        :ref="menu => setMenuRef(item.id, menu)"
+                                        :ref="
+                                            menu => {
+                                                return setMenuRef(item.id, menu)
+                                            }
+                                        "
                                         hideable
                                         @hide="setHidden(getItemType(item), getItemId(item))"
                                         :type="getItemType(item)"
@@ -147,13 +240,15 @@
                     </table>
                 </div>
             </template>
-
             <template #grid>
                 <ItemGrid>
-                    <ItemGridCard :tags="getItemTags(item)"
+                    <ItemGridCard
+                        :tags="getItemTags(item)"
                         v-for="item in paginatedItems"
                         :key="item.id"
-                                :data-preview-id="item.id" tabindex="0" aria-keyshortcuts="Space"
+                        :data-preview-id="item.id"
+                        tabindex="0"
+                        aria-keyshortcuts="Space"
                         :title="getItemName(item)"
                         :icon="itemIcon(item)"
                         :selected="selectedFavorites.includes(item.id)"
@@ -169,36 +264,49 @@
                                 :src="`/api/files/${item.file_id}/preview`"
                                 :alt="getItemName(item)"
                                 loading="lazy"
-                                class="file-preview-image object-cover block transition-transform duration-250
-                                    group-hover/file-card:scale-[1.035] size-full"
+                                class="file-preview-image block size-full object-cover
+                                    transition-transform duration-250
+                                    group-hover/file-card:scale-[1.035]"
                             />
                             <template v-else>
-                                <div class="video-play-icon absolute inset-0 z-1 grid place-items-center text-on-primary text-[2.5rem]
-                                    pointer-events-none"><Icon name="solar:play-bold" /></div>
+                                <div
+                                    class="video-play-icon pointer-events-none absolute inset-0 z-1 grid
+                                        place-items-center text-[2.5rem] text-on-primary"
+                                >
+                                    <Icon name="solar:play-bold" />
+                                </div>
                                 <video
                                     :src="`/api/files/${item.file_id}/preview`"
-                                    class="file-preview-image object-cover block transition-transform duration-250
-                                        group-hover/file-card:scale-[1.035] size-full"
+                                    class="file-preview-image block size-full object-cover
+                                        transition-transform duration-250
+                                        group-hover/file-card:scale-[1.035]"
                                     preload="metadata"
                                     muted
                                     playsinline
                                 />
                             </template>
                         </template>
-
                         <template #actions>
-                            <label class="file-select flex items-center justify-center bg-selection-surface border border-selection-border
-                                rounded-full cursor-pointer size-8">
+                            <label
+                                class="file-select flex size-8 cursor-pointer items-center
+                                    justify-center rounded-full border border-selection-border
+                                    bg-selection-surface"
+                            >
                                 <input
                                     v-model="selectedFavorites"
                                     type="checkbox"
-                                    class="favorite-checkbox file-checkbox m-0 accent-accent cursor-pointer size-[1.1rem]"
+                                    class="favorite-checkbox file-checkbox m-0 size-[1.1rem]
+                                        cursor-pointer accent-accent"
                                     :value="item.id"
                                     :disabled="busy"
                                 />
                             </label>
                             <ItemMenu
-                                :ref="menu => setMenuRef(item.id, menu)"
+                                :ref="
+                                    menu => {
+                                        return setMenuRef(item.id, menu)
+                                    }
+                                "
                                 hideable
                                 @hide="setHidden(getItemType(item), getItemId(item))"
                                 :type="getItemType(item)"
@@ -212,25 +320,24 @@
                                 @download="handleDownload(item)"
                             />
                         </template>
-
                         <template #metadata>
-                            <span class="favorite-type min-w-0 capitalize first:shrink-0 truncate">{{ getItemType(item) }}</span>
-                            ·
-                            <span class="min-w-0 first:shrink-0 truncate">{{ getItemSize(item) }}</span>
-                            ·
-                            <span class="min-w-0 first:shrink-0 truncate">{{ formatFileTime(item.created_at) }}</span>
+                            <span
+                                class="favorite-type min-w-0 truncate capitalize first:shrink-0"
+                            >{{ getItemType(item) }}</span> · <span class="min-w-0 truncate first:shrink-0">
+                                {{ getItemSize(item) }}
+                            </span> · <span class="min-w-0 truncate first:shrink-0">
+                                {{ formatFileTime(item.created_at) }}
+                            </span>
                         </template>
                     </ItemGridCard>
                 </ItemGrid>
             </template>
         </DataView>
-
         <Pagination
             v-model="currentPage"
             :total-pages="totalPages"
             :view-mode="viewMode"
         />
-
         <SelectionToolbar
             :items="selectionItems"
             :busy="busy"
@@ -272,8 +379,24 @@ if (error.value) {
 
 const activeTag = ref('')
 const matchesTaggedSearch = (name: string, tags: string[] | undefined, value: string) => {
-    const query = value.trim().normalize('NFKC').toLowerCase(), values = tags ?? []
-    return (!activeTag.value || values.some(tag => tag.toLowerCase() === activeTag.value)) && (query.startsWith('#') ? values.some(tag => tag.toLowerCase() === query.slice(1)) : [name, ...values].some(text => text.toLowerCase().includes(query)))
+    const query = value.trim().normalize('NFKC').toLowerCase()
+    const values = tags ?? []
+    if (
+        activeTag.value &&
+        !values.some(tag => {
+            return tag.toLowerCase() === activeTag.value
+        })
+    ) {
+        return false
+    }
+    if (query.startsWith('#')) {
+        return values.some(tag => {
+            return tag.toLowerCase() === query.slice(1)
+        })
+    }
+    return [name, ...values].some(text => {
+        return text.toLowerCase().includes(query)
+    })
 }
 const searchQuery = ref('')
 const viewMode = ref<'list' | 'grid'>('grid')
@@ -295,11 +418,17 @@ const busy = computed(() => {
     )
 })
 
-const isInitialLoading = computed(() => pending.value && favorites.value.length === 0)
+const isInitialLoading = computed(() => {
+    return pending.value && favorites.value.length === 0
+})
 
 const filteredFavorites = computed(() => {
     const query = searchQuery.value.trim().toLowerCase()
-    const categories = { file: 'Files', folder: 'Folders', note: 'Notes' }
+    const categories = {
+        file: 'Files',
+        folder: 'Folders',
+        note: 'Notes'
+    }
 
     return favorites.value.filter(item => {
         const category = categories[getItemType(item)]
@@ -311,24 +440,36 @@ const filteredFavorites = computed(() => {
 })
 
 const emptyTitle = computed(() => {
-    if (error.value) return localize("Unable to load favorites")
-    if (favorites.value.length) return localize("No matching favorites")
+    if (error.value) {
+        return localize('Unable to load favorites')
+    }
+    if (favorites.value.length) {
+        return localize('No matching favorites')
+    }
 
-    return localize("No favorites yet")
+    return localize('No favorites yet')
 })
 
 const emptyDescription = computed(() => {
-    if (error.value) return error.value
-    if (favorites.value.length) return localize("Try a different search or filter.")
+    if (error.value) {
+        return error.value
+    }
+    if (favorites.value.length) {
+        return localize('Try a different search or filter.')
+    }
 
-    return localize("Your favorite files, folders and notes will appear here.")
+    return localize('Your favorite files, folders and notes will appear here.')
 })
 
 const { sortedItems: sortedFavorites } = useSort(
     filteredFavorites,
     sortMode,
-    item => getItemName(item),
-    item => item.created_at
+    item => {
+        return getItemName(item)
+    },
+    item => {
+        return item.created_at
+    }
 )
 
 const { currentPage, totalPages, paginatedItems } = usePagination(sortedFavorites, itemsPerPage)
@@ -341,14 +482,23 @@ const {
 const partiallySelected = computed(() => {
     return (
         !allSelected.value &&
-        paginatedItems.value.some(item => selectedFavorites.value.includes(item.id))
+        paginatedItems.value.some(item => {
+            return selectedFavorites.value.includes(item.id)
+        })
     )
 })
 
 const selectionItems = computed(() => {
     return favorites.value
-        .filter(item => selectedFavorites.value.includes(item.id))
-        .map(item => ({ id: getItemId(item), type: getItemType(item) }))
+        .filter(item => {
+            return selectedFavorites.value.includes(item.id)
+        })
+        .map(item => {
+            return {
+                id: getItemId(item),
+                type: getItemType(item)
+            }
+        })
 })
 
 const menus = new Map<string, InstanceType<typeof ItemMenu>>()
@@ -362,7 +512,9 @@ const setMenuRef = (id: string, menu: Element | ComponentPublicInstance | null) 
 }
 
 const openContextMenu = (event: MouseEvent, id: string) => {
-    if (busy.value) return
+    if (busy.value) {
+        return
+    }
 
     menus.get(id)?.openAt(event.clientX, event.clientY)
 }
@@ -388,21 +540,38 @@ const getItemSize = (item: FavoriteItem) => {
 }
 
 const itemPath = (item: FavoriteItem) => {
-    const routes = { file: 'files', folder: 'folders', note: 'notes' }
+    const routes = {
+        file: 'files',
+        folder: 'folders',
+        note: 'notes'
+    }
 
     return `/${routes[getItemType(item)]}/${getItemId(item)}`
 }
 
 const openItem = (item: FavoriteItem) => {
-    return navigateTo({ path: itemPath(item), query: { from: '/favorites' } })
+    return navigateTo({
+        path: itemPath(item),
+        query: {
+            from: '/favorites'
+        }
+    })
 }
 
 const renameItem = (item: FavoriteItem) => {
-    return navigateTo({ path: itemPath(item), query: { from: '/favorites', tab: 'edit' } })
+    return navigateTo({
+        path: itemPath(item),
+        query: {
+            from: '/favorites',
+            tab: 'edit'
+        }
+    })
 }
 
 const handleRemove = async (item: FavoriteItem) => {
-    if (busy.value) return
+    if (busy.value) {
+        return
+    }
 
     isRemoving.value = true
 
@@ -410,11 +579,13 @@ const handleRemove = async (item: FavoriteItem) => {
         await removeFavorite(getItemId(item), getItemType(item))
         await fetchAll()
 
-        if (error.value) throw new Error(error.value)
+        if (error.value) {
+            throw new Error(error.value)
+        }
 
-        openToast(localize("Removed from favorites."), 'success')
+        openToast(localize('Removed from favorites.'), 'success')
     } catch (err: any) {
-        openToast(resolveApiError(err, localize("Could not remove from favorites.")), 'error')
+        openToast(resolveApiError(err, localize('Could not remove from favorites.')), 'error')
     } finally {
         isRemoving.value = false
     }
@@ -439,12 +610,14 @@ const handleDownload = async (item: FavoriteItem) => {
             link.remove()
         }
     } catch (err: any) {
-        openToast(resolveApiError(err, localize("Item could not be downloaded.")), 'error')
+        openToast(resolveApiError(err, localize('Item could not be downloaded.')), 'error')
     }
 }
 
 const handleDelete = async (item: FavoriteItem) => {
-    if (busy.value) return
+    if (busy.value) {
+        return
+    }
 
     try {
         const type = getItemType(item)
@@ -458,17 +631,24 @@ const handleDelete = async (item: FavoriteItem) => {
             await noteActions.deleteNote(id)
         }
     } catch (err: any) {
-        openToast(resolveApiError(err, localize("Could not move item to Trash.")), 'error')
+        openToast(resolveApiError(err, localize('Could not move item to Trash.')), 'error')
     }
 }
 
 const handleDeleteSelected = async () => {
-    if (busy.value || !selectionItems.value.length) return
+    if (busy.value || !selectionItems.value.length) {
+        return
+    }
 
     isBulkDeleting.value = true
 
     const selected = [...selectionItems.value]
-    const combined: TrashMoveResult = { success: true, deletedIds: [], failedIds: [], trashIds: [] }
+    const combined: TrashMoveResult = {
+        success: true,
+        deletedIds: [],
+        failedIds: [],
+        trashIds: []
+    }
     const deleteActions = {
         file: fileActions.deleteFiles,
         note: noteActions.deleteNotes,
@@ -478,12 +658,22 @@ const handleDeleteSelected = async () => {
     try {
         // Delete selected children before folders so overlapping selections remain valid.
         for (const type of ['file', 'note', 'folder'] as const) {
-            const ids = selected.filter(item => item.type === type).map(item => item.id)
+            const ids = selected
+                .filter(item => {
+                    return item.type === type
+                })
+                .map(item => {
+                    return item.id
+                })
 
-            if (!ids.length) continue
+            if (!ids.length) {
+                continue
+            }
 
             try {
-                const result = await deleteActions[type](ids, { notify: false })
+                const result = await deleteActions[type](ids, {
+                    notify: false
+                })
                 combined.deletedIds.push(...result.deletedIds)
                 combined.failedIds.push(...result.failedIds)
                 combined.trashIds.push(...result.trashIds)
@@ -495,7 +685,12 @@ const handleDeleteSelected = async () => {
         notifyTrashed(combined, undefined, true)
 
         if (combined.failedIds.length) {
-            openToast(localize("{p0} items could not be moved to Trash.", { p0: combined.failedIds.length }), 'error')
+            openToast(
+                localize('{p0} items could not be moved to Trash.', {
+                    p0: combined.failedIds.length
+                }),
+                'error'
+            )
         }
     } finally {
         isBulkDeleting.value = false
@@ -506,12 +701,20 @@ const handleSelectionMoved = async () => {
     selectedFavorites.value = []
     await fetchAll()
 
-    if (error.value) openToast(error.value, 'error')
+    if (error.value) {
+        openToast(error.value, 'error')
+    }
 }
 
 watch(favorites, items => {
-    const availableIds = new Set(items.map(item => item.id))
-    selectedFavorites.value = selectedFavorites.value.filter(id => availableIds.has(id))
+    const availableIds = new Set(
+        items.map(item => {
+            return item.id
+        })
+    )
+    selectedFavorites.value = selectedFavorites.value.filter(id => {
+        return availableIds.has(id)
+    })
 })
 
 watch(totalPages, total => {
@@ -521,7 +724,23 @@ watch(totalPages, total => {
 watch([searchQuery, activeCategory, viewMode, sortMode], () => {
     currentPage.value = 1
 })
-const quickPreviewItems = computed(() => paginatedItems.value.map(item => ({ id: item.id, resourceId: getItemId(item), type: getItemType(item), name: getItemName(item), mime_type: item.files?.mime_type, size: item.files?.size ?? item.notes?.size })))
-function getItemTags(item: FavoriteItem) { return item.files?.tags ?? item.folders?.tags ?? item.notes?.tags ?? [] }
-watch(activeTag, () => { currentPage.value = 1; selectedFavorites.value = [] })
+const quickPreviewItems = computed(() => {
+    return paginatedItems.value.map(item => {
+        return {
+            id: item.id,
+            resourceId: getItemId(item),
+            type: getItemType(item),
+            name: getItemName(item),
+            mime_type: item.files?.mime_type,
+            size: item.files?.size ?? item.notes?.size
+        }
+    })
+})
+function getItemTags(item: FavoriteItem) {
+    return item.files?.tags ?? item.folders?.tags ?? item.notes?.tags ?? []
+}
+watch(activeTag, () => {
+    currentPage.value = 1
+    selectedFavorites.value = []
+})
 </script>

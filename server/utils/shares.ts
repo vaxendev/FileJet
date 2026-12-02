@@ -8,7 +8,13 @@ import { requireVisibleShareTarget } from './hiddenItems'
 
 export function shareState(
     event: H3Event,
-    share: ({ token: string; password_hash: string | null; expires_at: Date | null } & ShareDownloadLimit) | null
+    share:
+        | ({
+              token: string
+              password_hash: string | null
+              expires_at: Date | null
+          } & ShareDownloadLimit)
+        | null
 ) {
     return {
         url: share ? `${getRequestURL(event).origin}/shared/${share.token}` : null,
@@ -24,27 +30,42 @@ export function shareState(
 export function assertShareOrigin(event: H3Event) {
     const origin = getHeader(event, 'origin')
 
-    if (origin && origin !== getRequestURL(event).origin)
+    if (origin && origin !== getRequestURL(event).origin) {
         throwError(403, 'Invalid request origin.')
+    }
 }
 
 export async function getPublicShare(event: H3Event, requirePassword = true) {
     setHeader(event, 'Cache-Control', 'no-store')
     const token = getRouterParam(event, 'token')
 
-    if (!token || !isUuid(token))
+    if (!token || !isUuid(token)) {
         throwError(404, 'Shared item not found.')
+    }
 
     const share = await prisma.shared_items.findUnique({
-        where: { token },
-        include: { users: { select: { username: true } } }
+        where: {
+            token
+        },
+        include: {
+            users: {
+                select: {
+                    username: true
+                }
+            }
+        }
     })
 
-    if (!share) throwError(404, 'Shared item not found.')
+    if (!share) {
+        throwError(404, 'Shared item not found.')
+    }
     await requireVisibleShareTarget(share.user_id, share.item_id, share.item_type)
 
-    if (requirePassword) assertShareAccess(event, share)
-    else assertShareNotExpired(event, share)
+    if (requirePassword) {
+        assertShareAccess(event, share)
+    } else {
+        assertShareNotExpired(event, share)
+    }
 
     return share
 }
@@ -58,16 +79,41 @@ export async function requireOwnedShareItem(userId: string, itemId: unknown, ite
         throwError(400, 'Invalid shared item.')
     }
 
-    const where = { id: itemId, user_id: userId }
+    const where = {
+        id: itemId,
+        user_id: userId
+    }
 
-    const item =
-        itemType === 'file'
-            ? await prisma.files.findFirst({ where, select: { id: true } })
-            : itemType === 'folder'
-              ? await prisma.folders.findFirst({ where, select: { id: true } })
-              : await prisma.notes.findFirst({ where, select: { id: true } })
+    let item
+    if (itemType === 'file') {
+        item = await prisma.files.findFirst({
+            where,
+            select: {
+                id: true
+            }
+        })
+    } else if (itemType === 'folder') {
+        item = await prisma.folders.findFirst({
+            where,
+            select: {
+                id: true
+            }
+        })
+    } else {
+        item = await prisma.notes.findFirst({
+            where,
+            select: {
+                id: true
+            }
+        })
+    }
 
-    if (!item) throwError(404, 'Item not found.')
+    if (!item) {
+        throwError(404, 'Item not found.')
+    }
 
-    return { itemId, itemType: itemType as 'file' | 'folder' | 'note' }
+    return {
+        itemId,
+        itemType: itemType as 'file' | 'folder' | 'note'
+    }
 }

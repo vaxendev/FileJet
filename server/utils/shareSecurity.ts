@@ -12,20 +12,23 @@ export interface ShareAccess extends ShareDownloadLimit {
 
 const GRANT_TTL = 60 * 60 * 1000
 
-const cookieName = (token: string) =>
-    `fj_share_${createHash('sha256').update(token).digest('hex').slice(0, 20)}`
+const cookieName = (token: string) => {
+    return `fj_share_${createHash('sha256').update(token).digest('hex').slice(0, 20)}`
+}
 
 const secret = () => {
     const value = process.env.AUTH_SECRET
 
-    if (!value || value.length < 32)
+    if (!value || value.length < 32) {
         throwError(500, 'Share authentication is not configured.')
+    }
 
     return value
 }
 
-const sign = (payload: string) =>
-    createHmac('sha256', secret()).update(`filejet-share-v1:${payload}`).digest('base64url')
+const sign = (payload: string) => {
+    return createHmac('sha256', secret()).update(`filejet-share-v1:${payload}`).digest('base64url')
+}
 
 export function shareExpired(share: Pick<ShareAccess, 'expires_at'>, now = Date.now()) {
     return share.expires_at !== null && share.expires_at.getTime() <= now
@@ -35,24 +38,34 @@ export function createShareGrant(share: ShareAccess, now = Date.now()) {
     const expiresAt = Math.min(now + GRANT_TTL, share.expires_at?.getTime() ?? Infinity)
 
     const payload = Buffer.from(
-        JSON.stringify({ token: share.token, version: share.access_version, expiresAt })
+        JSON.stringify({
+            token: share.token,
+            version: share.access_version,
+            expiresAt
+        })
     ).toString('base64url')
 
     return `${payload}.${sign(payload)}`
 }
 
 export function validShareGrant(grant: string | undefined, share: ShareAccess, now = Date.now()) {
-    if (!grant || grant.length > 2048 || shareExpired(share, now)) return false
+    if (!grant || grant.length > 2048 || shareExpired(share, now)) {
+        return false
+    }
 
     const parts = grant.split('.')
 
-    if (parts.length !== 2) return false
+    if (parts.length !== 2) {
+        return false
+    }
 
-    const [payload, signature] = parts as [string, string]
+    const [payload = '', signature = ''] = parts
     const expected = Buffer.from(sign(payload))
     const actual = Buffer.from(signature)
 
-    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) return false
+    if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+        return false
+    }
 
     try {
         const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
@@ -72,8 +85,9 @@ export function validShareGrant(grant: string | undefined, share: ShareAccess, n
 export function assertShareNotExpired(event: H3Event, share: ShareAccess) {
     setHeader(event, 'Cache-Control', 'no-store')
 
-    if (shareExpired(share))
+    if (shareExpired(share)) {
         throwError(410, 'This share link has expired.')
+    }
     assertShareDownloadLimit(share)
 }
 
@@ -82,7 +96,9 @@ export function assertShareAccess(event: H3Event, share: ShareAccess) {
 
     if (share.password_hash && !validShareGrant(getCookie(event, cookieName(share.token)), share)) {
         throwError(401, 'A password is required for this share link.', {
-            data: { passwordRequired: true }
+            data: {
+                passwordRequired: true
+            }
         })
     }
 }

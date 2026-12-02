@@ -1,13 +1,20 @@
 export const useFileDrop = (
     onDrop: (event: DragEvent) => void,
-    enabled: () => boolean = () => true
+    enabled: () => boolean = () => {
+        return true
+    }
 ) => {
     const isDragging = ref(false)
     let depth = 0
 
-    const hasFiles = (event: DragEvent) =>
-        Array.from(event.dataTransfer?.types ?? []).includes('Files') ||
-        Array.from(event.dataTransfer?.items ?? []).some(item => item.kind === 'file')
+    const hasFiles = (event: DragEvent) => {
+        return (
+            Array.from(event.dataTransfer?.types ?? []).includes('Files') ||
+            Array.from(event.dataTransfer?.items ?? []).some(item => {
+                return item.kind === 'file'
+            })
+        )
+    }
 
     const reset = () => {
         depth = 0
@@ -15,7 +22,9 @@ export const useFileDrop = (
     }
 
     const dragenter = (event: DragEvent) => {
-        if (!enabled() || !hasFiles(event)) return
+        if (!enabled() || !hasFiles(event)) {
+            return
+        }
 
         event.preventDefault()
         depth++
@@ -23,39 +32,55 @@ export const useFileDrop = (
     }
 
     const dragover = (event: DragEvent) => {
-        if (!enabled() || !hasFiles(event)) return
+        if (!enabled() || !hasFiles(event)) {
+            return
+        }
 
         event.preventDefault()
 
-        if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
+        if (event.dataTransfer) {
+            event.dataTransfer.dropEffect = 'copy'
+        }
 
         depth = Math.max(1, depth)
         isDragging.value = true
     }
 
     const dragleave = (event: DragEvent) => {
-        if (!isDragging.value) return
+        if (!isDragging.value) {
+            return
+        }
 
         event.preventDefault()
         depth = Math.max(0, depth - 1)
 
-        if (!depth) reset()
+        if (!depth) {
+            reset()
+        }
     }
 
     const drop = (event: DragEvent) => {
         reset()
 
-        if (!enabled() || !hasFiles(event)) return
+        if (!enabled() || !hasFiles(event)) {
+            return
+        }
 
         event.preventDefault()
 
-        if (event.dataTransfer?.files.length) onDrop(event)
+        if (event.dataTransfer?.files.length) {
+            onDrop(event)
+        }
     }
 
     const preventNavigation = (event: DragEvent) => {
-        if (enabled() && hasFiles(event)) event.preventDefault()
+        if (enabled() && hasFiles(event)) {
+            event.preventDefault()
+        }
 
-        if (event.type === 'drop') reset()
+        if (event.type === 'drop') {
+            reset()
+        }
     }
 
     const leaveWindow = (event: DragEvent) => {
@@ -65,12 +90,15 @@ export const useFileDrop = (
                 event.clientY <= 0 ||
                 event.clientX >= window.innerWidth ||
                 event.clientY >= window.innerHeight)
-        )
+        ) {
             reset()
+        }
     }
 
     const keydown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') reset()
+        if (event.key === 'Escape') {
+            reset()
+        }
     }
 
     onMounted(() => {
@@ -91,5 +119,11 @@ export const useFileDrop = (
         reset()
     })
 
-    return { isDragging, dragenter, dragover, dragleave, drop }
+    return {
+        isDragging,
+        dragenter,
+        dragover,
+        dragleave,
+        drop
+    }
 }

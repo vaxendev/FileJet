@@ -24,7 +24,9 @@ export default defineEventHandler(async event => {
             !Array.isArray(body.itemIds) ||
             body.itemIds.length === 0 ||
             body.itemIds.length > 50 ||
-            !body.itemIds.every((id: unknown) => typeof id === 'string' && isUuid(id))
+            !body.itemIds.every((id: unknown) => {
+                return typeof id === 'string' && isUuid(id)
+            })
         ) {
             throwError(400, 'Invalid item IDs.')
         }
@@ -35,7 +37,9 @@ export default defineEventHandler(async event => {
             async tx => {
                 const items = await tx.trash.findMany({
                     where: {
-                        id: { in: itemIds },
+                        id: {
+                            in: itemIds
+                        },
                         user_id: session.userId
                     }
                 })
@@ -57,7 +61,13 @@ export default defineEventHandler(async event => {
                 })
 
                 const selectedFolderIds = new Set(
-                    items.filter(item => item.item_type === 'folder').map(item => item.item_id)
+                    items
+                        .filter(item => {
+                            return item.item_type === 'folder'
+                        })
+                        .map(item => {
+                            return item.item_id
+                        })
                 )
 
                 let changed = true
@@ -78,7 +88,11 @@ export default defineEventHandler(async event => {
                     }
                 }
 
-                const deleteItems = new Map(items.map(item => [item.id, item]))
+                const deleteItems = new Map(
+                    items.map(item => {
+                        return [item.id, item]
+                    })
+                )
 
                 for (const item of allTrashItems) {
                     if (
@@ -101,7 +115,9 @@ export default defineEventHandler(async event => {
                         throwError(409, 'Invalid trash item type.')
                     }
 
-                    if (item.item_type === 'folder') continue
+                    if (item.item_type === 'folder') {
+                        continue
+                    }
 
                     if (item.size === null || item.size < 0n) {
                         throwError(409, 'Item size is invalid.')
@@ -112,7 +128,9 @@ export default defineEventHandler(async event => {
                     if (item.item_type === 'file') {
                         const key = item.storage_key
 
-                        if (!key) throwError(409, 'File storage key is missing.')
+                        if (!key) {
+                            throwError(409, 'File storage key is missing.')
+                        }
 
                         resolveTrashStoragePath(session.userId, key)
 
@@ -120,12 +138,30 @@ export default defineEventHandler(async event => {
                     }
                 }
 
-                const versionedIds = selectedItems.filter(entry => entry.item_type === 'file' && entry.revision > 1).map(entry => entry.item_id)
-                totalSize += await removeNoteVersions(tx, session.userId, selectedItems.filter(entry => entry.item_type === 'note' && entry.revision > 1).map(entry => entry.item_id))
+                const versionedIds = selectedItems
+                    .filter(entry => {
+                        return entry.item_type === 'file' && entry.revision > 1
+                    })
+                    .map(entry => {
+                        return entry.item_id
+                    })
+                totalSize += await removeNoteVersions(
+                    tx,
+                    session.userId,
+                    selectedItems
+                        .filter(entry => {
+                            return entry.item_type === 'note' && entry.revision > 1
+                        })
+                        .map(entry => {
+                            return entry.item_id
+                        })
+                )
                 if (versionedIds.length) {
                     const history = await removeFileVersions(tx, session.userId, versionedIds)
                     totalSize += history.size
-                    for (const key of history.keys) storageKeys.add(key)
+                    for (const key of history.keys) {
+                        storageKeys.add(key)
+                    }
                 }
 
                 const user = await tx.users.findUnique({
@@ -168,10 +204,20 @@ export default defineEventHandler(async event => {
                 await tx.shared_items.deleteMany({
                     where: {
                         user_id: session.userId,
-                        OR: ['file', 'folder', 'note'].map(type => ({
-                            item_type: type,
-                            item_id: { in: selectedItems.filter(item => item.item_type === type).map(item => item.item_id) }
-                        }))
+                        OR: ['file', 'folder', 'note'].map(type => {
+                            return {
+                                item_type: type,
+                                item_id: {
+                                    in: selectedItems
+                                        .filter(item => {
+                                            return item.item_type === type
+                                        })
+                                        .map(item => {
+                                            return item.item_id
+                                        })
+                                }
+                            }
+                        })
                     }
                 })
 
@@ -179,7 +225,9 @@ export default defineEventHandler(async event => {
                     where: {
                         user_id: session.userId,
                         id: {
-                            in: selectedItems.map(item => item.id)
+                            in: selectedItems.map(item => {
+                                return item.id
+                            })
                         }
                     }
                 })
@@ -221,7 +269,9 @@ export default defineEventHandler(async event => {
             diskDeleted
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         console.error('Bulk trash deletion failed:', err)
 

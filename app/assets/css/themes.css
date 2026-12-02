@@ -151,7 +151,7 @@
     color: var(--color-foreground);
 }
 
-.account-theme-button[aria-checked="true"] {
+.account-theme-button[aria-checked='true'] {
     background: var(--color-surface);
     color: var(--color-accent);
     box-shadow: 0 1px 4px #00000014;
@@ -167,7 +167,8 @@
     cursor: not-allowed;
 }
 
-.account-logout:hover > .icon, .account-logout:focus-visible > .icon {
+.account-logout:hover > .icon,
+.account-logout:focus-visible > .icon {
     color: inherit;
 }
 

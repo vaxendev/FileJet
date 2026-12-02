@@ -1,16 +1,24 @@
-import { cleanupDeletedUsers } from '../utils/userDeletion'
+import { cleanupDeletedUsers } from '~~/server/utils/userDeletion'
 
 export default defineNitroPlugin(nitro => {
     let running = false
     const clean = async () => {
-        if (running) return
+        if (running) {
+            return
+        }
         running = true
-        try { await cleanupDeletedUsers() }
-        catch (error) { console.error('[USER CLEANUP]', error) }
-        finally { running = false }
+        try {
+            await cleanupDeletedUsers()
+        } catch (error) {
+            console.error('[USER CLEANUP]', error)
+        } finally {
+            running = false
+        }
     }
     const timer = setInterval(clean, 15 * 60 * 1000)
     timer.unref()
     void clean()
-    nitro.hooks.hook('close', () => clearInterval(timer))
+    nitro.hooks.hook('close', () => {
+        return clearInterval(timer)
+    })
 })

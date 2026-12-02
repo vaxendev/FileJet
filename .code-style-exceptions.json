@@ -1,0 +1,62 @@
+[
+    {
+        "file": "app/components/inbox/InboxFilePreview.vue",
+        "source": "<span class=\"text-xs\">{{ $msg('(self-reported)') }}</span>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/components/layout/AccountMenu.vue",
+        "source": "<span class=\"account-storage-limit\">/ {{ totalStorage }}</span>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/components/layout/NotificationCenter.vue",
+        "source": "<span>{{ entries.length }}</span>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/components/layout/NotificationCenter.vue",
+        "source": "<span>{{ unreadCount }}</span>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/pages/(auth)/login.vue",
+        "source": "<i class=\"ml-1 text-danger not-italic\">*</i>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/pages/(auth)/login.vue",
+        "source": "<i class=\"ml-1 text-danger not-italic\">*</i>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/pages/(user)/inbox/[id].vue",
+        "source": "<span class=\"font-semibold text-foreground\">{{ request.pendingCount }}</span>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/pages/(user)/inbox/[id].vue",
+        "source": "<span v-if=\"file.senderName\"> {{ $msg('· self-reported') }}</span>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/pages/admin/index.vue",
+        "source": "<span class=\"ml-1 text-lg text-muted\">%</span>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/pages/admin/users/index.vue",
+        "source": "<span class=\"text-muted\">({{ data?.total ?? 0 }})</span>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/pages/admin/users/new.vue",
+        "source": "<span class=\"text-muted\">{{ $msg('(optional)') }}</span>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    },
+    {
+        "file": "app/pages/admin/users/[id].vue",
+        "source": "<strong>{{ data.user.username }}</strong>",
+        "reason": "Inline metin ve interpolation aralığını korur."
+    }
+]

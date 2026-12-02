@@ -90,24 +90,42 @@ interface FavoritesResponse {
 
 export const useUser = () => {
     const requestFetch = useRequestFetch()
-    const requestIds = useState<Record<string, number>>('user-request-ids', () => ({}))
+    const requestIds = useState<Record<string, number>>('user-request-ids', () => {
+        return {}
+    })
 
-    const user = useState<UserData | null>('user-data', () => null)
-    const files = useState<FileData[]>('user-files', () => [])
-    const folders = useState<FolderData[]>('user-folders', () => [])
-    const notes = useState<NoteData[]>('user-notes', () => [])
-    const favorites = useState<FavoriteData[]>('user-favorites', () => [])
-    const trash = useState<TrashData[]>('user-trash', () => [])
+    const user = useState<UserData | null>('user-data', () => {
+        return null
+    })
+    const files = useState<FileData[]>('user-files', () => {
+        return []
+    })
+    const folders = useState<FolderData[]>('user-folders', () => {
+        return []
+    })
+    const notes = useState<NoteData[]>('user-notes', () => {
+        return []
+    })
+    const favorites = useState<FavoriteData[]>('user-favorites', () => {
+        return []
+    })
+    const trash = useState<TrashData[]>('user-trash', () => {
+        return []
+    })
 
-    const pending = useState<boolean>('user-pending', () => false)
-    const error = useState<string | null>('user-error', () => null)
+    const pending = useState<boolean>('user-pending', () => {
+        return false
+    })
+    const error = useState<string | null>('user-error', () => {
+        return null
+    })
 
     const fetchUser = async () => {
         try {
             const data = await requestFetch<UserData>('/api/users/@me')
             user.value = data
         } catch (err: any) {
-            error.value = resolveApiError(err, localize("Kullanıcı bilgileri alınamadı."))
+            error.value = resolveApiError(err, localize('Kullanıcı bilgileri alınamadı.'))
         }
     }
 
@@ -122,9 +140,11 @@ export const useUser = () => {
                 files.value = data.files
             }
         } catch (err: any) {
-            if (requestIds.value.files !== requestId) return
+            if (requestIds.value.files !== requestId) {
+                return
+            }
 
-            error.value = resolveApiError(err, localize("Dosyalar alınamadı."))
+            error.value = resolveApiError(err, localize('Dosyalar alınamadı.'))
         }
     }
 
@@ -139,9 +159,11 @@ export const useUser = () => {
                 folders.value = data.folders
             }
         } catch (err: any) {
-            if (requestIds.value.folders !== requestId) return
+            if (requestIds.value.folders !== requestId) {
+                return
+            }
 
-            error.value = resolveApiError(err, localize("Klasörler alınamadı."))
+            error.value = resolveApiError(err, localize('Klasörler alınamadı.'))
         }
     }
 
@@ -156,9 +178,11 @@ export const useUser = () => {
                 notes.value = data.notes
             }
         } catch (err: any) {
-            if (requestIds.value.notes !== requestId) return
+            if (requestIds.value.notes !== requestId) {
+                return
+            }
 
-            error.value = resolveApiError(err, localize("Notlar alınamadı."))
+            error.value = resolveApiError(err, localize('Notlar alınamadı.'))
         }
     }
 
@@ -173,9 +197,11 @@ export const useUser = () => {
                 favorites.value = data.favorites
             }
         } catch (err: any) {
-            if (requestIds.value.favorites !== requestId) return
+            if (requestIds.value.favorites !== requestId) {
+                return
+            }
 
-            error.value = resolveApiError(err, localize("Favoriler alınamadı."))
+            error.value = resolveApiError(err, localize('Favoriler alınamadı.'))
         }
     }
 
@@ -184,15 +210,19 @@ export const useUser = () => {
         requestIds.value.trash = requestId
 
         try {
-            const data = await requestFetch<{ items: TrashData[] }>('/api/trash')
+            const data = await requestFetch<{
+                items: TrashData[]
+            }>('/api/trash')
 
             if (requestIds.value.trash === requestId) {
                 trash.value = data.items
             }
         } catch (err: any) {
-            if (requestIds.value.trash !== requestId) return
+            if (requestIds.value.trash !== requestId) {
+                return
+            }
 
-            error.value = resolveApiError(err, localize("Trash items could not be loaded."))
+            error.value = resolveApiError(err, localize('Trash items could not be loaded.'))
         }
     }
 

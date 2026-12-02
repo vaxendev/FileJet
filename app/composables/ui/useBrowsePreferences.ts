@@ -7,16 +7,33 @@ export const useBrowsePreferences = (
 ) => {
     const { preferences } = usePreferences()
 
-    watch([() => preferences.value.defaultView, () => preferences.value.defaultSort], ([view, sort]) => {
-        viewMode.value = view
-        sortMode.value = sort
-    }, { immediate: true })
+    watch(
+        [
+            () => {
+                return preferences.value.defaultView
+            },
+            () => {
+                return preferences.value.defaultSort
+            }
+        ],
+        ([view, sort]) => {
+            viewMode.value = view
+            sortMode.value = sort
+        },
+        {
+            immediate: true
+        }
+    )
 
     const itemsPerPage = computed(() => {
-        if (preferences.value.pageSize !== 'auto') return preferences.value.pageSize
+        if (preferences.value.pageSize !== 'auto') {
+            return preferences.value.pageSize
+        }
 
         return viewMode.value === 'list' ? 12 : 24
     })
 
-    return { itemsPerPage }
+    return {
+        itemsPerPage
+    }
 }

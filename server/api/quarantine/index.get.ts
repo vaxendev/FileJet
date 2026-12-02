@@ -1,9 +1,17 @@
-import { inboxOwner } from '../../utils/inbox'
-import { listQuarantine } from '../../utils/quarantine'
-import { throwError } from '../../utils/error'
+import { inboxOwner } from '~~/server/utils/inbox'
+import { listQuarantine } from '~~/server/utils/quarantine'
+import { throwError } from '~~/server/utils/error'
 export default defineEventHandler(async event => {
-    const userId = inboxOwner(event), query = getQuery(event)
-    if (query.status && !['infected', 'error'].includes(String(query.status))) throwError(400, 'Invalid status filter.')
+    const userId = inboxOwner(event)
+    const query = getQuery(event)
+
+    if (query.status && !['infected', 'error'].includes(String(query.status))) {
+        throwError(400, 'Invalid status filter.')
+    }
     setHeader(event, 'Cache-Control', 'no-store')
-    return listQuarantine(userId, query.status === 'error' ? 'error' : 'infected', typeof query.cursor === 'string' ? query.cursor : undefined)
+    return listQuarantine(
+        userId,
+        query.status === 'error' ? 'error' : 'infected',
+        typeof query.cursor === 'string' ? query.cursor : undefined
+    )
 })

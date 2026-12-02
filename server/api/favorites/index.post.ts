@@ -39,12 +39,14 @@ export default defineEventHandler(async event => {
             }
         }
 
-        const item =
-            itemType === 'file'
-                ? await prisma.files.findFirst(query)
-                : itemType === 'folder'
-                  ? await prisma.folders.findFirst(query)
-                  : await prisma.notes.findFirst(query)
+        let item
+        if (itemType === 'file') {
+            item = await prisma.files.findFirst(query)
+        } else if (itemType === 'folder') {
+            item = await prisma.folders.findFirst(query)
+        } else {
+            item = await prisma.notes.findFirst(query)
+        }
 
         if (!item) {
             throwError(404, 'Item not found.')
@@ -79,7 +81,9 @@ export default defineEventHandler(async event => {
             favorite
         }
     } catch (error: any) {
-        if (error.statusCode) throw error
+        if (error.statusCode) {
+            throw error
+        }
 
         if (error.code === 'P2002') {
             throwError(409, 'Item is already in favorites.')

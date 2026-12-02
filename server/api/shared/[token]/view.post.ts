@@ -6,5 +6,7 @@ export default defineEventHandler(async event => {
     const target = await getSharedTarget(event)
     enforceRateLimit(event, `shared-view:${target.share.token}`, 120, 60000)
     await recordShareActivity(event, target.share, 'view')
-    return { success: true }
+    return {
+        success: true
+    }
 })

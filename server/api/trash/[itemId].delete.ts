@@ -76,17 +76,22 @@ export default defineEventHandler(async event => {
                                 }
                             }
 
-                            items = trashItems.filter(
-                                entry =>
+                            items = trashItems.filter(entry => {
+                                return (
                                     entry.id === item.id ||
                                     (entry.item_type === 'folder' &&
                                         folderIds.has(entry.item_id)) ||
                                     ((entry.item_type === 'file' || entry.item_type === 'note') &&
                                         entry.folder_id !== null &&
                                         folderIds.has(entry.folder_id))
-                            )
+                                )
+                            })
 
-                            if (!items.some(entry => entry.id === item.id)) {
+                            if (
+                                !items.some(entry => {
+                                    return entry.id === item.id
+                                })
+                            ) {
                                 throwError(409, 'Folder is missing from trash.')
                             }
                         }
@@ -122,12 +127,34 @@ export default defineEventHandler(async event => {
                             }
                         }
 
-                        const versionedIds = items.filter(entry => entry.item_type === 'file' && entry.revision > 1).map(entry => entry.item_id)
-                        totalSize += await removeNoteVersions(tx, session.userId, items.filter(entry => entry.item_type === 'note' && entry.revision > 1).map(entry => entry.item_id))
+                        const versionedIds = items
+                            .filter(entry => {
+                                return entry.item_type === 'file' && entry.revision > 1
+                            })
+                            .map(entry => {
+                                return entry.item_id
+                            })
+                        totalSize += await removeNoteVersions(
+                            tx,
+                            session.userId,
+                            items
+                                .filter(entry => {
+                                    return entry.item_type === 'note' && entry.revision > 1
+                                })
+                                .map(entry => {
+                                    return entry.item_id
+                                })
+                        )
                         if (versionedIds.length) {
-                            const history = await removeFileVersions(tx, session.userId, versionedIds)
+                            const history = await removeFileVersions(
+                                tx,
+                                session.userId,
+                                versionedIds
+                            )
                             totalSize += history.size
-                            for (const key of history.keys) keys.push(key)
+                            for (const key of history.keys) {
+                                keys.push(key)
+                            }
                         }
 
                         const user = await tx.users.findUnique({
@@ -170,10 +197,20 @@ export default defineEventHandler(async event => {
                         await tx.shared_items.deleteMany({
                             where: {
                                 user_id: session.userId,
-                                OR: ['file', 'folder', 'note'].map(type => ({
-                                    item_type: type,
-                                    item_id: { in: items.filter(entry => entry.item_type === type).map(entry => entry.item_id) }
-                                }))
+                                OR: ['file', 'folder', 'note'].map(type => {
+                                    return {
+                                        item_type: type,
+                                        item_id: {
+                                            in: items
+                                                .filter(entry => {
+                                                    return entry.item_type === type
+                                                })
+                                                .map(entry => {
+                                                    return entry.item_id
+                                                })
+                                        }
+                                    }
+                                })
                             }
                         })
 
@@ -182,7 +219,9 @@ export default defineEventHandler(async event => {
                                 where: {
                                     user_id: session.userId,
                                     id: {
-                                        in: items.map(entry => entry.id)
+                                        in: items.map(entry => {
+                                            return entry.id
+                                        })
                                     }
                                 }
                             })
@@ -238,7 +277,9 @@ export default defineEventHandler(async event => {
             diskDeleted
         }
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         if (err.code === 'P2025') {
             throwError(404, 'Item not found.')

@@ -13,7 +13,9 @@ export function enforceRateLimit(event: H3Event, key: string, limit: number, win
 
     if (buckets.size >= 10000) {
         for (const [storedKey, bucket] of buckets) {
-            if (bucket.resetAt <= now) buckets.delete(storedKey)
+            if (bucket.resetAt <= now) {
+                buckets.delete(storedKey)
+            }
         }
     }
 

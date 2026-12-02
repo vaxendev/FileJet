@@ -4,7 +4,10 @@ export const useDetailsHeader = (
     type: 'note' | 'folder',
     id: string,
     title: Ref<string>,
-    back: Ref<{ path: string; name: string }>
+    back: Ref<{
+        path: string
+        name: string
+    }>
 ) => {
     const header = useFileHeader()
 
@@ -19,10 +22,14 @@ export const useDetailsHeader = (
                 itemType: type
             }
         },
-        { immediate: true }
+        {
+            immediate: true
+        }
     )
 
     onBeforeUnmount(() => {
-        if (header.value?.fileId === id && header.value.itemType === type) header.value = null
+        if (header.value?.fileId === id && header.value.itemType === type) {
+            header.value = null
+        }
     })
 }

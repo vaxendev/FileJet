@@ -55,7 +55,9 @@ export default defineEventHandler(async event => {
         setHeader(event, 'X-Content-Type-Options', 'nosniff')
         setHeader(event, 'Content-Length', fileStat.size)
 
-        if (method === 'HEAD') return ''
+        if (method === 'HEAD') {
+            return ''
+        }
 
         setHeader(
             event,
@@ -65,7 +67,9 @@ export default defineEventHandler(async event => {
 
         return await sendStream(event, createReadStream(filePath))
     } catch (err: any) {
-        if (err.statusCode) throw err
+        if (err.statusCode) {
+            throw err
+        }
 
         if (err.code === 'ENOENT' || err.code === 'ENOTDIR') {
             throwError(404, 'File not found in storage. Please upload it again.')

@@ -1,11 +1,13 @@
 import { throwError } from './error'
 import { prisma } from './prisma'
 import { isUuid } from './validation'
-import type { LibraryItem } from '../../shared/types/library'
+import type { LibraryItem } from '~~/shared/types/library'
 import type { Prisma } from '~~/src/generated/prisma/client'
 
 export async function requireFolderWithin(userId: string, rootId: string, folderId: string) {
-    if (!isUuid(folderId)) throwError(400, 'Invalid folder ID.')
+    if (!isUuid(folderId)) {
+        throwError(400, 'Invalid folder ID.')
+    }
 
     const visited = new Set<string>()
     let current: string | null = folderId
@@ -13,15 +15,28 @@ export async function requireFolderWithin(userId: string, rootId: string, folder
     while (current && !visited.has(current)) {
         visited.add(current)
 
-        const folder: { id: string; parent_folder_id: string | null } | null =
-            await prisma.folders.findFirst({
-                where: { id: current, user_id: userId, hidden: false },
-                select: { id: true, parent_folder_id: true }
-            })
+        const folder: {
+            id: string
+            parent_folder_id: string | null
+        } | null = await prisma.folders.findFirst({
+            where: {
+                id: current,
+                user_id: userId,
+                hidden: false
+            },
+            select: {
+                id: true,
+                parent_folder_id: true
+            }
+        })
 
-        if (!folder) break
+        if (!folder) {
+            break
+        }
 
-        if (folder.id === rootId) return
+        if (folder.id === rootId) {
+            return
+        }
 
         current = folder.parent_folder_id
     }
@@ -35,14 +50,24 @@ export async function getFolderTree(userId: string, rootId: string) {
 
     while (pending.length) {
         const children = await prisma.folders.findMany({
-            where: { user_id: userId, parent_folder_id: { in: pending }, hidden: false },
-            select: { id: true }
+            where: {
+                user_id: userId,
+                parent_folder_id: {
+                    in: pending
+                },
+                hidden: false
+            },
+            select: {
+                id: true
+            }
         })
 
         pending = []
 
         for (const child of children) {
-            if (ids.has(child.id)) continue
+            if (ids.has(child.id)) {
+                continue
+            }
 
             ids.add(child.id)
             pending.push(child.id)
@@ -52,14 +77,33 @@ export async function getFolderTree(userId: string, rootId: string) {
     return [...ids]
 }
 
-export async function getFolderContents(userId: string, folderId: string, includeTags = false, db: Prisma.TransactionClient = prisma) {
+export async function getFolderContents(
+    userId: string,
+    folderId: string,
+    includeTags = false,
+    db: Prisma.TransactionClient = prisma
+) {
     const [folders, files, notes] = await Promise.all([
         db.folders.findMany({
-            where: { user_id: userId, parent_folder_id: folderId, hidden: false },
-            select: { id: true, tags: true, name: true, created_at: true, updated_at: true }
+            where: {
+                user_id: userId,
+                parent_folder_id: folderId,
+                hidden: false
+            },
+            select: {
+                id: true,
+                tags: true,
+                name: true,
+                created_at: true,
+                updated_at: true
+            }
         }),
         db.files.findMany({
-            where: { user_id: userId, folder_id: folderId, hidden: false },
+            where: {
+                user_id: userId,
+                folder_id: folderId,
+                hidden: false
+            },
             select: {
                 id: true,
                 name: true,
@@ -72,24 +116,65 @@ export async function getFolderContents(userId: string, folderId: string, includ
             }
         }),
         db.notes.findMany({
-            where: { user_id: userId, folder_id: folderId, hidden: false },
-            select: { id: true, tags: true, title: true, size: true, created_at: true, updated_at: true }
+            where: {
+                user_id: userId,
+                folder_id: folderId,
+                hidden: false
+            },
+            select: {
+                id: true,
+                tags: true,
+                title: true,
+                size: true,
+                created_at: true,
+                updated_at: true
+            }
         })
     ])
 
     const items: LibraryItem[] = [
-        ...folders.map(item => ({ ...item, type: 'folder' as const, size: '0' })),
-        ...files.map(item => ({ ...item, type: 'file' as const, size: item.size.toString() })),
-        ...notes.map(item => ({
-            ...item,
-            type: 'note' as const,
-            name: item.title,
-            size: item.size.toString()
-        }))
+        ...folders.map(item => {
+            return {
+                ...item,
+                type: 'folder' as const,
+                size: '0'
+            }
+        }),
+        ...files.map(item => {
+            return {
+                ...item,
+                type: 'file' as const,
+                size: item.size.toString()
+            }
+        }),
+        ...notes.map(item => {
+            return {
+                ...item,
+                type: 'note' as const,
+                name: item.title,
+                size: item.size.toString()
+            }
+        })
     ].map(item => {
         const { tags, ...visible } = item
-        return { ...visible, ...(includeTags ? { tags } : {}), created_at: item.created_at?.toISOString() ?? null, updated_at: item.updated_at?.toISOString() ?? null }
+        return {
+            ...visible,
+            ...(includeTags
+                ? {
+                      tags
+                  }
+                : {}),
+            created_at: item.created_at?.toISOString() ?? null,
+            updated_at: item.updated_at?.toISOString() ?? null
+        }
     })
 
-    return { items, counts: { files: files.length, folders: folders.length, notes: notes.length } }
+    return {
+        items,
+        counts: {
+            files: files.length,
+            folders: folders.length,
+            notes: notes.length
+        }
+    }
 }
